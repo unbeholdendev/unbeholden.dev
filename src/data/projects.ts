@@ -6,6 +6,14 @@ export type Project = {
 
 export const projects: Project[] = [
 	{
+		name: 'Stack Orange',
+		stack: ['TypeScript', 'React', 'Astro', 'Hono', 'Bun'],
+		description:
+			'Send sats to someone who has never held bitcoin. You pay a Lightning invoice, and they get an email with your message and a link to claim the sats into a wallet.',
+		link: 'https://stackorange.unbeholden.dev',
+		code: 'https://github.com/unbeholdendev/stackorange',
+	},
+	{
 		name: 'Groat',
 		stack: ['TypeScript', 'React', 'Hono', 'SQLite', 'Bun'],
 		description:

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { sendContact, subscribe, truncateForPush } from '../src/lib/forms';
+import { sendContact, truncateForPush } from '../src/lib/forms';
 import type { push } from '../src/lib/ntfy';
 
 type Push = Parameters<typeof push>[0];
@@ -19,7 +19,6 @@ const notify = (result: boolean) => async (body: Push) => {
 
 let logged: unknown[];
 const realLog = console.log;
-const realFetch = globalThis.fetch;
 beforeEach(() => {
 	pushed = [];
 	logged = [];
@@ -27,8 +26,6 @@ beforeEach(() => {
 });
 afterEach(() => {
 	console.log = realLog;
-	globalThis.fetch = realFetch;
-	for (const name of Object.keys(listmonk)) delete process.env[name];
 });
 
 test('a short message is pushed whole', () => {
@@ -133,91 +130,5 @@ test('the first message over the limit warns once; every one over is logged and 
 			message: 'Ten messages this hour. The rest are in the server log.',
 			tags: ['warning'],
 		},
-	]);
-});
-
-const listmonk = {
-	LISTMONK_URL: 'https://lists.internal',
-	LISTMONK_LIST_ID: '3',
-	LISTMONK_API_USER: 'site',
-	LISTMONK_API_TOKEN: 'secret',
-};
-
-let requests: { url: string; init: RequestInit }[];
-function upstream(respond: () => Promise<Response>) {
-	requests = [];
-	globalThis.fetch = (async (url: string, init: RequestInit) => {
-		requests.push({ url, init });
-		return respond();
-	}) as typeof fetch;
-}
-
-beforeEach(() => {
-	Object.assign(process.env, listmonk);
-	upstream(async () => new Response(null, { status: 200 }));
-});
-
-test('a filled honeypot looks subscribed and calls nothing', async () => {
-	const result = await subscribe(form({ email: 'bot@example.org', website: 'x' }), admit('ok'), notify(true));
-	assert.deepEqual(result, { ok: true, email: 'bot@example.org' });
-	assert.deepEqual([requests, pushed], [[], []]);
-});
-
-test('without an address or any Listmonk setting, nothing is sent', async () => {
-	assert.equal((await subscribe(form({ email: ' ' }), admit('ok'), notify(true))).ok, false);
-	for (const name of Object.keys(listmonk)) {
-		Object.assign(process.env, listmonk);
-		delete process.env[name];
-		assert.equal((await subscribe(form({ email: 'a@b.c' }), admit('ok'), notify(true))).ok, false, name);
-	}
-	assert.deepEqual(requests, []);
-});
-
-test('a new subscriber is created in Listmonk and pushed', async () => {
-	const result = await subscribe(form({ email: ' ada@example.org ' }), admit('ok'), notify(true));
-	assert.deepEqual(result, { ok: true, email: 'ada@example.org' });
-	const [{ url, init }] = requests;
-	assert.equal(url, 'https://lists.internal/api/subscribers');
-	assert.equal(init.method, 'POST');
-	assert.deepEqual(init.headers, { 'content-type': 'application/json', authorization: `Basic ${btoa('site:secret')}` });
-	assert.deepEqual(JSON.parse(String(init.body)), {
-		email: 'ada@example.org',
-		name: 'ada',
-		status: 'enabled',
-		lists: [3],
-	});
-	assert.ok(init.signal instanceof AbortSignal);
-	assert.deepEqual(pushed, [{ title: 'New subscriber', message: 'ada@example.org', tags: ['envelope'] }]);
-});
-
-test('an address already on the list succeeds without a push', async () => {
-	upstream(async () => new Response(null, { status: 409 }));
-	assert.equal((await subscribe(form({ email: 'ada@example.org' }), admit('ok'), notify(true))).ok, true);
-	assert.deepEqual(pushed, []);
-});
-
-test('an upstream error or a timeout fails without a push', async () => {
-	upstream(async () => new Response(null, { status: 500 }));
-	assert.equal((await subscribe(form({ email: 'ada@example.org' }), admit('ok'), notify(true))).ok, false);
-	upstream(async () => {
-		throw new DOMException('The operation timed out.', 'TimeoutError');
-	});
-	assert.equal((await subscribe(form({ email: 'ada@example.org' }), admit('ok'), notify(true))).ok, false);
-	assert.deepEqual(pushed, []);
-});
-
-test('over the limit, nothing reaches Listmonk; the first one over warns once', async () => {
-	const first = await subscribe(form({ email: 'ada@example.org' }), admit('first-over'), notify(true));
-	const later = await subscribe(form({ email: 'bob@example.org' }), admit('over'), notify(true));
-	assert.deepEqual(
-		[first, later],
-		[
-			{ ok: false, limited: true, email: 'ada@example.org' },
-			{ ok: false, limited: true, email: 'bob@example.org' },
-		],
-	);
-	assert.deepEqual(requests, []);
-	assert.deepEqual(pushed, [
-		{ title: 'Subscribe form rate-limited', message: 'Thirty sign-ups this hour.', tags: ['warning'] },
 	]);
 });

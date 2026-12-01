@@ -1,5 +1,7 @@
 # A subscription form that posts to this origin and a list held in Listmonk
 
+Superseded: the form drew more spam than subscribers and was removed. Readers follow by feed.
+
 The site collects email addresses. The form posts to `/subscribe` on this origin, which
 forwards to Listmonk on my own infrastructure, which sends the confirmation through
 Stalwart. No third party is contacted, and no third party is contacted from the reader's

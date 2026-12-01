@@ -41,15 +41,13 @@ export default defineConfig({
 	redirects: { '/built': '/work' },
 	// MDX so an entry can import its diagram. Astro inlines an imported SVG, and
 	// only an inlined one reads the page's colour mode.
-	// /subscribe is where the form posts. A reader arriving by GET is sent to the front
-	// page, so announcing it as a page of the site announces a redirect.
-	integrations: [mdx(), sitemap({ filter: (page) => !page.endsWith('/subscribe') })],
+	integrations: [mdx(), sitemap()],
 	markdown: {
 		shikiConfig: { theme: shikiTheme },
 		processor: satteri({ hastPlugins: [linksInNewTab] }),
 	},
 	// Unset, `X-Forwarded-Proto` is ignored, so behind Traefik the server reads its own
-	// request as http and rejects the subscribe form for crossing origins.
+	// request as http and rejects the contact form for crossing origins.
 	security: {
 		allowedDomains: [{ hostname: 'unbeholden.dev', protocol: 'https' }],
 	},

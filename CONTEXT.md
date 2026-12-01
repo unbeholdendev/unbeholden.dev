@@ -61,12 +61,6 @@ tagline, left; the navigation right.
 The opening sentence of the front page and the About page, set large in the display face.
 _Avoid_: hero, tagline, strapline.
 
-**Subscription**:
-A reader's standing request to be mailed when an entry is published, stored on submit and
-mailed nothing until the reader confirms it by clicking a link. See ADR-0003.
-_Avoid_: newsletter for the thing a reader joins; a newsletter is what gets sent, a
-subscription is what they have. Also avoid signup and lead.
-
 **Dependency budget**:
 The rule governing which network requests a page is permitted to make. See ADR-0001.
 _Avoid_: privacy policy. The budget is a construction constraint, not a disclosure.

@@ -22,4 +22,3 @@ export function rateLimiter({ perClient, total }: { perClient: number; total: nu
 
 // Held in memory, so a restart forgives whoever filled them.
 export const contactLimit = rateLimiter({ perClient: 3, total: 10 });
-export const subscribeLimit = rateLimiter({ perClient: 3, total: 30 });

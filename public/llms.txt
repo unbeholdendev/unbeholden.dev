@@ -1,6 +1,6 @@
 # Unbeholden
 
-> Jakub Kot's personal site: software engineering, self-hosting, Linux, agent tooling, Bitcoin and Lightning.
+> Jakub's personal site: software engineering, self-hosting, Linux, agent tooling, Bitcoin and Lightning.
 
 ## Profile
 

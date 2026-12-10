@@ -2,9 +2,43 @@ export type Project = {
 	name: string;
 	description: string;
 	stack: string[];
+	featured?: true;
 } & ({ link: string; code?: string } | { link?: undefined; code: string });
 
 export const projects: Project[] = [
+	{
+		name: 'Groat',
+		featured: true,
+		stack: ['TypeScript', 'React', 'Hono', 'SQLite', 'Bun'],
+		description:
+			'An expense tracker you run yourself. You add an expense in one line, like "ramen 24.50 #friends", and an optional AI can answer questions about your spending.',
+		link: 'https://groat.unbeholden.dev',
+		code: 'https://github.com/unbeholdendev/groat',
+	},
+	{
+		name: 'AI PR reviewer',
+		featured: true,
+		stack: ['TypeScript', 'Bun', 'Hono'],
+		description:
+			'A self-hosted code review bot for Forgejo that runs coding agents inside isolated containers, leaves inline review comments, and keeps merges human-controlled.',
+		code: 'https://github.com/unbeholdendev/reviewer',
+	},
+	{
+		name: 'infra',
+		featured: true,
+		stack: ['Kubernetes', 'Flux', 'Talos', 'OpenTofu', 'Ansible'],
+		description:
+			'A homelab in Git. Ansible sets up the hosts, OpenTofu creates the VMs and Flux reconciles the Kubernetes cluster.',
+		code: 'https://github.com/unbeholdendev/infra',
+	},
+	{
+		name: 'Lightning payments for UCP',
+		featured: true,
+		stack: ['BOLT12', 'Lightning Address'],
+		description:
+			'A spec for paying over Lightning in the Universal Commerce Protocol. It defines three handlers: BOLT12, Lightning Address and an invoice API. The payment preimage proves each payment.',
+		code: 'https://github.com/Musqet/ucp-lightning-spec',
+	},
 	{
 		name: 'Stack Orange',
 		stack: ['TypeScript', 'React', 'Astro', 'Hono', 'Bun'],
@@ -14,26 +48,11 @@ export const projects: Project[] = [
 		code: 'https://github.com/unbeholdendev/stackorange',
 	},
 	{
-		name: 'Groat',
-		stack: ['TypeScript', 'React', 'Hono', 'SQLite', 'Bun'],
-		description:
-			'An expense tracker you run yourself. You add an expense in one line, like "ramen 24.50 #friends", and an optional AI can answer questions about your spending.',
-		link: 'https://groat.unbeholden.dev',
-		code: 'https://github.com/unbeholdendev/groat',
-	},
-	{
 		name: 'dotfiles',
 		stack: ['Nix', 'NixOS', 'Home Manager', 'niri'],
 		description:
 			'One Nix flake for NixOS and niri on two ThinkPads, plus Home Manager config for a headless host and dev containers.',
 		code: 'https://github.com/unbeholdendev/dotfiles',
-	},
-	{
-		name: 'infra',
-		stack: ['Kubernetes', 'Flux', 'Talos', 'OpenTofu', 'Ansible'],
-		description:
-			'A homelab in Git. Ansible sets up the hosts, OpenTofu creates the VMs and Flux reconciles the Kubernetes cluster.',
-		code: 'https://github.com/unbeholdendev/infra',
 	},
 	{
 		name: 'Unbeholden Wallet',
@@ -52,31 +71,17 @@ export const projects: Project[] = [
 		code: 'https://github.com/unbeholdendev/sovereignty-scorecard',
 	},
 	{
-		name: 'AI PR reviewer',
-		stack: ['TypeScript', 'Bun', 'Hono'],
-		description:
-			'A code review bot for Forgejo. It reviews pull requests with Pi and answers questions in the comments.',
-		code: 'https://github.com/unbeholdendev/reviewer',
-	},
-	{
 		name: 'Unbeholden',
 		stack: ['TypeScript', 'Astro', 'Tailwind', 'Bun'],
-		description: 'This site.',
+		description: 'This site: a static Astro frontend with live Git activity feeds and self-hosted call booking.',
 		link: 'https://unbeholden.dev',
 		code: 'https://github.com/unbeholdendev/unbeholden.dev',
 	},
 	{
 		name: 'Skorpik',
 		stack: ['TypeScript', 'React', 'Astro', 'Hono', 'Postgres'],
-		description: 'An office prediction league on real matches, with no betting.',
+		description: 'A Slack-based workplace prediction league on real matches, with no betting.',
 		link: 'https://skorpik.app',
-	},
-	{
-		name: 'Lightning payments for UCP',
-		stack: ['BOLT12', 'Lightning Address'],
-		description:
-			'A spec for paying over Lightning in the Universal Commerce Protocol. It defines three handlers: BOLT12, Lightning Address and an invoice API. The payment preimage proves each payment.',
-		code: 'https://github.com/Musqet/ucp-lightning-spec',
 	},
 	{
 		name: 'unbeholden-lnurl',
@@ -96,7 +101,7 @@ export const projects: Project[] = [
 		name: 'lofextra',
 		stack: ['TypeScript', 'React', 'Astro', 'SQLite'],
 		description:
-			'A local-first expense tracker. Data stays on your device in SQLite and syncs encrypted between devices, with a 12-word phrase in place of an account.',
+			'The predecessor to Groat: a local-first expense tracker. Data stays on your device in SQLite and syncs encrypted between devices, with a 12-word phrase in place of an account.',
 		link: 'https://lofextra.unbeholden.dev',
 		code: 'https://github.com/unbeholdendev/lofextra',
 	},

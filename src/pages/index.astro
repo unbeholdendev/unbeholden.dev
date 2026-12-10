@@ -5,19 +5,43 @@ import Layout from '../layouts/Layout.astro';
 import { listEntries } from '../lib/entries';
 
 const entries = await listEntries();
+const pinned = ['a-reviewer-for-my-agents', 'a-self-hosted-expense-tracker', 'getting-my-homelab-into-git'].map(
+	(id) => {
+		const entry = entries.find((e) => e.id === id);
+		if (!entry) throw new Error(`Pinned entry ${id} not found`);
+		return entry;
+	},
+);
 ---
 
 <Layout>
 	<h1 class="page-title">
-		I run the services I depend on, on a shelf of hardware and a rented&nbsp;VPS.
+		I'm Jakub, a senior fullstack and infrastructure&nbsp;engineer.
 	</h1>
 	<p class="lede mt-6">
-		I write about self-hosting, homelab and networking, Linux, agent tooling, and the small bits
-		of config that make daily work less annoying.
+		I build products end to end and run most of the software I rely on across a shelf of home
+		hardware and a rented VPS.
+	</p>
+	<p class="lede mt-4">
+		I write here about self-hosting, Linux, AI agent workflows, and the small bits of tooling that
+		make daily work less annoying. See what I've been <a href="/work" class="link">building</a>, or
+		grab my <a href="/cv" class="link">CV</a>.
 	</p>
 	<Lately server:defer>
 		<p slot="fallback" class="meta mt-6 min-h-[2lh] sm:min-h-[1lh]"></p>
 	</Lately>
+	<section aria-labelledby="start-here" class="mt-section">
+		<h2 id="start-here" class="heading-2">Start here</h2>
+		<ul class="text-lede mt-4 space-y-2">
+			{
+				pinned.map((entry) => (
+					<li>
+						<a href={`/blog/${entry.id}`} class="link">{entry.data.title}</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
 	<div class="mt-section">
 		<EntryList entries={entries.slice(0, 3)} total={entries.length} />
 		{entries.length > 3 && <p class="mt-6"><a href="/blog" class="chip">All entries</a></p>}

@@ -1,0 +1,76 @@
+<svg viewBox="0 0 1200 820" role="img" aria-labelledby="foray-title foray-desc" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="18" fill="none" stroke-width="1.5">
+<title id="foray-title">How Foray is split between Bunny CDN, Giran and the home cluster</title>
+<desc id="foray-desc">Readers connect over HTTPS to Bunny CDN, which caches HTML and images for foray.day and forwards misses to the Astro and Hono web app on Giran with a shared secret header and the reader IP. The web app rejects requests without the secret, reads from Postgres on Giran, streams spotlight images from a private S3 bucket and sends sign-in mail through Amazon SES. Over the tailnet, the web app forwards analytics and error reports to Umami and GlitchTip in the home cluster. In the home cluster, on Talos and Flux with no public route, a single Bun process runs the React admin panel and the pg-boss queues. It connects to Postgres on Giran over the tailnet, writes images to S3, sends the daily digest through SES and schedules social posts in Postiz inside the cluster. A NetworkPolicy limits the admin pod's egress to the public internet, Postgres on Giran and Postiz.</desc>
+<g style="stroke:var(--faint,#675d51)" stroke-dasharray="6 6">
+<rect x="40" y="210" width="1030" height="198" rx="4"/>
+<rect x="40" y="490" width="1030" height="306" rx="4"/>
+</g>
+<g font-size="17" letter-spacing="0.12em" style="fill:var(--faint,#675d51)">
+<text x="56" y="238">GIRAN · RENTED VPS · DOKPLOY</text>
+<text x="56" y="518">HOME CLUSTER · TALOS + FLUX</text>
+<text x="1054" y="518" text-anchor="end">NO PUBLIC ROUTE</text>
+</g>
+<g style="stroke:var(--fg,#1c1915)">
+<rect x="40" y="24" width="220" height="110" rx="4"/>
+<rect x="350" y="24" width="320" height="110" rx="4"/>
+<rect x="810" y="24" width="350" height="110" rx="4"/>
+<rect x="68" y="260" width="452" height="126" rx="4"/>
+<rect x="590" y="260" width="452" height="126" rx="4"/>
+<rect x="68" y="545" width="412" height="96" rx="4"/>
+<rect x="68" y="672" width="412" height="96" rx="4"/>
+<rect x="550" y="545" width="492" height="223" rx="4"/>
+</g>
+<g font-family="Rubik,sans-serif" font-weight="600" style="fill:var(--fg,#1c1915)">
+<text x="60" y="64" font-size="26">Readers</text>
+<text x="370" y="64" font-size="26">Bunny CDN</text>
+<text x="830" y="64" font-size="26">S3 and Amazon SES</text>
+<text x="88" y="298" font-size="26">Web app</text>
+<text x="610" y="298" font-size="26">Postgres</text>
+<text x="88" y="584" font-size="23">Umami · GlitchTip · Gatus</text>
+<text x="88" y="711" font-size="23">Postiz</text>
+<text x="570" y="584" font-size="26">Admin panel and worker</text>
+</g>
+<g font-size="16" style="fill:var(--faint,#675d51)">
+<text x="60" y="92">browsers, RSS</text>
+<text x="370" y="92">foray.day · Origin Shield</text>
+<text x="830" y="92">private bucket · mail</text>
+<text x="88" y="326">Astro SSR · React islands · Hono</text>
+<text x="610" y="326">spotlights, readers, pg-boss</text>
+<text x="570" y="614">React SPA · Hono · pg-boss</text>
+</g>
+<g font-family="'Nunito Sans',sans-serif" font-size="19" style="fill:var(--dim,#4a4238)">
+<text x="60" y="118">0 third-party requests</text>
+<text x="370" y="118">caches HTML and images</text>
+<text x="830" y="118">spotlight images, backups, digest</text>
+<text x="88" y="356">403 without secret · /u/ proxy · images</text>
+<text x="610" y="356">tailnet only</text>
+<text x="88" y="618">analytics, errors, alerts via ntfy</text>
+<text x="88" y="745">scheduled social posts · cluster only</text>
+<text x="570" y="650">background queues · human approval gate</text>
+<text x="570" y="680">daily digest · translations · Postiz sync</text>
+</g>
+<text x="570" y="736" font-size="16" style="fill:var(--mid,#b0551c)">egress: internet, Postgres, Postiz only</text>
+<path d="M260 79H346" style="stroke:var(--fg,#1c1915)"/>
+<path d="M336 73L346 79L336 85" style="stroke:var(--fg,#1c1915)"/>
+<text x="303" y="68" font-size="16" text-anchor="middle" style="fill:var(--fg,#1c1915)">HTTPS</text>
+<path d="M430 134V256" stroke-width="2.5" style="stroke:var(--amber,#8a5a00)"/>
+<path d="M423 245L430 256L437 245" stroke-width="2.5" style="stroke:var(--amber,#8a5a00)"/>
+<text x="418" y="182" font-size="16" text-anchor="end" style="fill:var(--amber,#8a5a00)">shared secret + IP</text>
+<path d="M500 260V176H930V138" style="stroke:var(--fg,#1c1915)"/>
+<path d="M924 148L930 138L936 148" style="stroke:var(--fg,#1c1915)"/>
+<text x="720" y="166" font-size="16" text-anchor="middle" style="fill:var(--fg,#1c1915)">reads S3 · sign-in mail</text>
+<path d="M520 323H586" style="stroke:var(--fg,#1c1915)"/>
+<path d="M576 317L586 323L576 329" style="stroke:var(--fg,#1c1915)"/>
+<path d="M430 386V541" style="stroke:var(--fg,#1c1915)"/>
+<path d="M424 531L430 541L436 531" style="stroke:var(--fg,#1c1915)"/>
+<text x="418" y="456" font-size="16" text-anchor="end" style="fill:var(--fg,#1c1915)">tailnet · /u/ and errors</text>
+<path d="M720 545V390" stroke-width="2.5" style="stroke:var(--amber,#8a5a00)"/>
+<path d="M713 401L720 390L727 401" stroke-width="2.5" style="stroke:var(--amber,#8a5a00)"/>
+<text x="732" y="456" font-size="16" style="fill:var(--amber,#8a5a00)">tailnet · Postgres</text>
+<path d="M1042 620H1125V138" style="stroke:var(--fg,#1c1915)"/>
+<path d="M1119 148L1125 138L1131 148" style="stroke:var(--fg,#1c1915)"/>
+<text x="1113" y="456" font-size="16" text-anchor="end" style="fill:var(--fg,#1c1915)">writes S3 · digest</text>
+<path d="M550 720H484" style="stroke:var(--fg,#1c1915)"/>
+<path d="M494 714L484 720L494 726" style="stroke:var(--fg,#1c1915)"/>
+<text x="517" y="708" font-size="16" text-anchor="middle" style="fill:var(--fg,#1c1915)">API</text>
+</svg>

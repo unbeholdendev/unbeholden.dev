@@ -7,6 +7,14 @@ export type Project = {
 
 export const projects: Project[] = [
 	{
+		name: 'Foray',
+		featured: true,
+		stack: ['TypeScript', 'Astro', 'React', 'Hono', 'Postgres', 'Bun'],
+		description:
+			'A daily publication with one spotlight per category across 20 categories, chosen by an editor rather than votes or submissions. The public site and Postgres run on a VPS behind Bunny CDN, and the admin panel and background worker run at home.',
+		link: 'https://foray.day',
+	},
+	{
 		name: 'Groat',
 		featured: true,
 		stack: ['TypeScript', 'React', 'Hono', 'SQLite', 'Bun'],

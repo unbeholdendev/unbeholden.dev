@@ -1,0 +1,154 @@
+---
+title: The architecture behind Foray
+date: 2026-12-11
+summary: I'm running Foray, a 20-category daily discovery publication, on one rented VPS and my home cluster. The public Astro app and Postgres sit behind Bunny CDN; the admin panel, background worker and supporting services run at home over a tailnet.
+topic: Self-hosting
+poster:
+  src: ./poster.jpg
+  alt: Foray's homepage showing the daily edition for 11 December 2026 under "We choose one thing a day in every category. These are today's.", with spotlight cards for David Prowse, Talk Talk, The Warriors and The Final Countdown.
+---
+
+import Architecture from './architecture.svg';
+
+I'm running [Foray](https://foray.day), a daily discovery publication with 20 categories. Every day
+at midnight UTC, one daily edition publishes 20 spotlights, one per category, across apps, websites,
+games, books, songs, scientists, artworks, cars and 12 other fields. Each subject gets one
+spotlight, once. At 20 a day, a year takes 7,300. There are no submissions, no nominations and no
+paid placements, and reader upvotes never decide what gets scheduled.
+
+It runs on the same hardware as this site: Giran, my rented VPS, and the
+[Talos cluster at home](/blog/getting-my-homelab-into-git), joined over a tailnet.
+
+## The public and private split
+
+Foray is one TypeScript monorepo on [Bun](https://bun.sh): the public web app, the admin panel, the
+background worker, a shared database package with the Drizzle schema and migrations, and an email
+package. Sharing the database package keeps the data model in one place even though the two halves
+run on different machines.
+
+<figure><Architecture /></figure>
+
+Giran runs the public web app and Postgres under Dokploy. Forgejo Actions builds the container
+images and pushes them to my self-hosted Forgejo registry. Dokploy deploys with `start-first`
+updates and rolls back if the health check fails. It also backs Postgres up to S3 on a schedule.
+
+Everything else runs in the home cluster, reconciled by Flux:
+
+- The admin panel is a Vite and React app with TanStack Router, served alongside its Hono API from
+  one Bun process. It sits on the private Traefik listener, reachable only on the LAN and tailnet,
+  so it has no public route and no login of its own.
+- That same Bun process works every `pg-boss` queue in Giran's Postgres over the tailnet. Giran
+  blocks Postgres on its public interfaces, and Headscale opens it only to the worker node. Running
+  one replica with a `Recreate` strategy stops the old pod before the new one takes jobs.
+- [Postiz](https://postiz.com) schedules social posts and answers only inside the cluster.
+- [Umami](https://umami.is) collects analytics, [GlitchTip](https://glitchtip.com) receives error
+  reports, and [Gatus](https://gatus.io) checks `https://foray.day/`, the web app's health route
+  and the admin's health route. Before sending an error to GlitchTip, the app strips query strings,
+  request bodies, cookies, user details, breadcrumbs and failed SQL parameters. Both GlitchTip and
+  Gatus alert me through [ntfy](https://ntfy.sh).
+
+Keeping the admin side at home keeps the background jobs, credentials and social posting keys off
+the public server.
+
+## Rendering on request behind Bunny CDN
+
+There is no daily static build. Each daily edition changes the homepage, all 20 category pages, the
+archive and the sitemap, so building only what changed would mean tracking those dependencies by
+hand. Instead, Astro renders pages from Postgres on request, and Bunny Standard with Origin Shield
+near Giran caches the responses.
+
+The cache lifetimes follow how each page changes:
+
+- The homepage and category pages expire at the next publish time, so each daily edition goes live
+  on its own with no build or deploy.
+- Spotlight pages cache for ten minutes with Bunny's `UseStaleWhileUpdating` stale-while-revalidate
+  setting. A correction appears within ten minutes without purging the CDN, and a spotlight takes
+  one query to render.
+- Past archive pages cache for a year.
+- Per-reader pages such as `/account`, `/bookmarks` and `/digest`, plus API responses, send
+  `Cache-Control: private, no-store` and stay out of the cache.
+
+Published URLs take the form `/2026-12-11/apps`, with English unprefixed and translations under
+`/es/`, `/de/`, `/fr/` and `/pt-br/` using the same English slugs. Leaving names and subcategories
+out of the URL means a rename updates the row in place without breaking dated links or embedded
+badges.
+
+The origin on Giran serves only Bunny. Two Bunny edge rules add a shared secret header and a custom
+header carrying `%{User.IP}`. The custom IP header is needed because Bunny's `X-Real-IP` and
+`X-Forwarded-For` do not survive Traefik. Astro's middleware compares the secret header in constant
+time using SHA-256 digests and answers 403 to any request without it. Static files served before
+the middleware and the container's health check route are the only exceptions.
+
+Cached HTML has to be identical for every reader. Interactive parts such as forms and upvote
+buttons are React islands that share one TanStack Query client. React adds about 70 KB gzipped, so
+only pages with an island load it. The masthead's account menu is a plain script that asks
+`/api/me` when opened, so the homepage loads no React and never caches one reader's session for
+another.
+
+Reader sign-in uses Better Auth's email OTP plugin through the Hono API. The sign-in email carries
+a six-digit code and a link with the same code in the URL fragment. That link opens a confirmation
+page where the fragment stays in the browser, and only submitting the form consumes the code. A
+mail scanner fetching links cannot sign in or burn it.
+
+## Locking down the worker pod
+
+Background work runs through `pg-boss` queues in Postgres: preparing images, generating share cards,
+running translations, checking published links, scheduling social posts in Postiz and sending the
+daily digest. Nothing goes live without approval in the admin panel. An unapproved spotlight never
+publishes; its category shows nothing that day. Translations store the exact English snapshot they
+came from, so editing the English hides stale translations until the queue re-runs them.
+
+Because the worker fetches external web pages from inside the home cluster, the Kubernetes manifest
+locks down the pod:
+
+- `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, all
+  Linux capabilities dropped, `RuntimeDefault` seccomp, and `automountServiceAccountToken: false`.
+  Only bounded `emptyDir` mounts for runtime state and temporary files are writable.
+- A `NetworkPolicy` that limits egress to CoreDNS, public IPv4, Postgres on Giran over the tailnet,
+  and Postiz inside the cluster.
+
+The policy blocks other private addresses, including the cluster's own Traefik listener. Outbound
+fetches from a background job cannot probe anything else at home.
+
+## Zero third-party browser requests
+
+Foray follows the same dependency budget as this site. Open devtools on [foray.day](https://foray.day)
+and every network request goes to `foray.day`.
+
+The typefaces, Bricolage Grotesque and Inter, are self-hosted woff2 files. A spotlight with a
+YouTube video renders a poster and loads `youtube-nocookie.com` only on click. Astro's
+`security.csp` hashes the inline island scripts at build time, so no page allows `'unsafe-inline'`
+for scripts.
+
+Analytics uses the same `/u/` proxy as this site. Pages load `/u/script.js` and post to
+`/u/api/send`. The web app forwards only those two paths over the tailnet to Umami at home, and
+overwrites `payload.ip` with the reader address from Bunny's client IP header so Umami can hash
+sessions and place visits by country. It forwards three request headers: `content-type`,
+`user-agent` and `x-umami-cache`. It allowlists four response headers: `content-type`,
+`cache-control`, `etag` and `last-modified`. Readers cannot reach Umami, and its login route stays
+off the public internet.
+
+Spotlight images sit in a private S3 bucket where the admin has write access and the web app has
+read access. The web app streams `/spotlight-images/<key>` from S3 with
+`Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff` and a
+sandboxed Content-Security-Policy header, and Bunny caches the object at the edge. The bucket stays
+private, and no browser requests an image from S3 or a third-party host.
+
+Transactional mail and the daily digest go through Amazon SES. At midnight UTC the admin worker
+queues one `pg-boss` job per subscriber, renders the templates from the repo for their chosen
+categories, and sends with double opt-in, DKIM and one-click unsubscribe headers. SES account-level
+suppression handles bounces and complaints, so the app keeps no suppression list of its own.
+
+## Trade-offs
+
+Splitting the app over a tailnet means `foray.day` stays up if my home internet drops. Giran holds
+both the web app and Postgres, and Bunny caches the HTML and images. While the link is down, though,
+the admin panel, background queues, daily digest, Postiz sync and Umami collection stop.
+
+Not everything is self-hosted. Giran, Bunny CDN, the S3 bucket and Amazon SES are rented. I kept
+global edge caching, off-host object storage and outbound mail deliverability on paid services, and
+ran the admin panel, queues, analytics, social scheduler and error tracking on hardware I already
+own.
+
+Foray's repository is private on my Forgejo for now. The live site is at
+[foray.day](https://foray.day).

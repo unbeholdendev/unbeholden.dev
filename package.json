@@ -13,17 +13,17 @@
 		"format": "biome check --write"
 	},
 	"dependencies": {
-		"@astrojs/markdown-satteri": "^0.4.2",
-		"@astrojs/mdx": "^8.0.1",
-		"@astrojs/node": "^11.1.5",
-		"@astrojs/sitemap": "^3.7.4",
+		"@astrojs/markdown-satteri": "^0.5.0",
+		"@astrojs/mdx": "^8.2.0",
+		"@astrojs/node": "^11.2.0",
+		"@astrojs/sitemap": "^3.7.7",
 		"@tailwindcss/vite": "^4.3.3",
-		"astro": "^7.3.3",
+		"astro": "^7.5.0",
 		"feed": "^6.0.0",
 		"tailwindcss": "^4.3.3"
 	},
 	"devDependencies": {
-		"@astrojs/check": "^0.9.10",
+		"@astrojs/check": "^0.9.12",
 		"@biomejs/biome": "2.6.10",
 		"@types/node": "^26.6.0",
 		"typescript": "^6"

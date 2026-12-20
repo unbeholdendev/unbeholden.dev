@@ -30,6 +30,7 @@ const { entries, total } = Astro.props;
 				</div>
 				<Image
 					src={entry.data.poster.src}
+					style={{ objectPosition: entry.data.poster.thumbnailPosition }}
 					alt=""
 					widths={[320, 640]}
 					sizes="(min-width: 1024px) 288px, 100vw"

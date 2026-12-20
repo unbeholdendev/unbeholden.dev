@@ -13,6 +13,7 @@ const entries = defineCollection({
 			poster: z.object({
 				src: image(),
 				alt: z.string(),
+				thumbnailPosition: z.enum(['left', 'center', 'right']).optional(),
 			}),
 			updated: z.coerce.date().optional(),
 			video: z

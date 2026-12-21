@@ -8,33 +8,39 @@ poster:
   alt: A vintage silver microphone on a stand, in front of a blurred crowd under blue and amber stage lights.
 ---
 
-I press `Mod+D`, talk, press it again, and the text turns up at the cursor. Most of what I
-dictate is instructions to my agents.
-
-For a while transcription ran on the laptop itself, the ThinkPad T460s from
-[an earlier entry](/blog/an-agent-that-configures-my-machine). It's a stopgap with 8GB of memory
-and an old CPU, fine as a thin client but too slow for speech-to-text.
+Most of what I dictate is instructions to my agents. For a while I ran the
+speech-to-text model on the laptop itself.
 
 ## Handy, locally
 
-[Handy](https://github.com/cjpais/Handy) records you, transcribes with a local model so nothing
-leaves the machine, and types the result. It took a few fixes to get working under niri, but it
-was too slow. Even on Canary 180M, a small model, a longer clip could take 20-30 seconds to come
-back.
+I used [Handy](https://github.com/cjpais/Handy), which records what you say, transcribes
+it and types it at the cursor. The model runs locally so nothing leaves the machine.
+
+I'm still on the ThinkPad T460s from
+[an earlier entry](/blog/an-agent-that-configures-my-machine). It's a stopgap with 8GB of
+memory and an old CPU, fine as a thin client but too slow for speech-to-text.
+
+It took a few fixes to get Handy working under niri. Even with a small model like
+Canary 180M, Handy could take 20-30 seconds to transcribe a longer clip.
 
 ## Groq instead
 
-So I dropped Handy for a short script. The first press starts recording with `ffmpeg`, the
-second stops it, sends the clip off, and types what comes back with `wtype`.
+So I replaced Handy with a short shell script. I press `Mod+D` to start recording with
+`ffmpeg` and press it again to stop. The script sends the clip off for transcription and
+types whatever comes back with `wtype`.
 
-I tried Gemini first. It took 3-4 seconds and on the free tier mostly answered "service
-overloaded". Now the clip goes to `whisper-large-v3-turbo`, a dedicated speech-to-text
-model, on [Groq](https://groq.com). The free tier allows about 2,000 requests a day, and it's near
-instant: I stop talking and the text is there. Whisper punctuates well enough that I'm trying it
-without a clean-up pass, an LLM tidying the text, for now.
+I tried Gemini first. It took 3-4 seconds and on the free tier mostly came back with "service
+overloaded".
 
-Here it is, as the Home Manager module that installs it. The prompt is a list of words Whisper
-would otherwise mishear, and the API key sits in a file outside the repo.
+I'm now using `whisper-large-v3-turbo` on [Groq](https://groq.com). It's a dedicated
+speech-to-text model and it's almost instant. I stop talking, press the key
+and the text is there. Groq allows about 2,000 requests a day on the free tier.
+
+Whisper does a good enough job of the punctuation that for now I'm trying it without
+passing the text through an LLM to tidy it up.
+
+This is the Home Manager module I use to install the script. The prompt is just a list of
+words Whisper would otherwise get wrong. I keep the API key in a file outside the repo.
 
 ```nix
 { pkgs, ... }:
@@ -95,12 +101,13 @@ in
 }
 ```
 
-niri binds it to a key with `Mod+D repeat=false { spawn "dictate"; }`. The text also lands on the clipboard,
-in case the cursor was somewhere `wtype` can't type into.
+I've bound it in niri with `Mod+D repeat=false { spawn "dictate"; }`. The script copies
+the text to the clipboard as well, in case I've left the cursor somewhere `wtype` can't
+type into.
 
 ## What it costs
 
-My voice now goes to Groq every time I press the key, and dictation needs a network connection.
-I'm fine with both for now, since what I dictate isn't sensitive and this laptop is temporary.
-When I'm on something with more memory and a faster CPU, transcription moves back onto the
-machine.
+I need a network connection to dictate now, and every time I do, I send a recording of
+my voice to Groq. I'm fine with both for now since what I dictate isn't sensitive and
+I'm only using this laptop as a stopgap. Once I'm on a machine with more memory and a
+faster CPU I'll go back to transcribing locally.

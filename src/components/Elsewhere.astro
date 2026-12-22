@@ -6,14 +6,14 @@ import X from '../assets/x.svg';
 import Lightning from '../assets/lightning.svg';
 import Feed from '../assets/feed.svg';
 import Email from '../assets/email.svg';
-import { site } from '../data/site';
+import { follow, site } from '../data/site';
 
 const places = [
 	{ name: 'GitHub', href: 'https://github.com/unbeholdendev', Icon: GitHub },
-	{ name: 'Nostr', href: 'https://njump.me/npub1awq28saxmfuk88je4uvecljfpeydnj7tdueu4lay8xqv6xkn0c5q69qwgl', Icon: Nostr },
-	{ name: 'X', href: 'https://x.com/unbeholdendev', Icon: X },
+	{ name: 'Nostr', href: follow.nostr, Icon: Nostr },
+	{ name: 'X', href: follow.x, Icon: X },
 	{ name: 'Lightning', href: 'lightning:ln@unbeholden.dev', address: 'ln@unbeholden.dev', Icon: Lightning },
-	{ name: 'Feed', href: '/feed.xml', Icon: Feed },
+	{ name: 'Feed', href: follow.feed, Icon: Feed },
 	{ name: 'Email', href: `mailto:${site.email}`, address: site.email, Icon: Email },
 ];
 ---

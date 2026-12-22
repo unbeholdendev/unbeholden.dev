@@ -24,9 +24,13 @@ article rather than a substitute for it.
 _Avoid_: film.
 
 **Poster**:
-The single image an entry carries. It heads the entry, stands in for an unplayed video, and
-serves as the entry's social preview.
+The single image an entry carries. It heads the entry and stands in for an unplayed video.
 _Avoid_: thumbnail, hero, featured image.
+
+**Share card**:
+The image a link preview shows, generated at build. An entry's carries its title, number,
+topic and **poster**; every other page shares one default.
+_Avoid_: social image, OG image, preview image.
 
 **Topic**:
 The one subject label an entry carries. A label only; no page lists entries by topic.

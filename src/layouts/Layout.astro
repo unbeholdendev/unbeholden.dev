@@ -18,14 +18,14 @@ interface Props {
 // Every page shares the card unless it brings its own, so nothing is ever posted bare.
 const card = {
 	src: '/og.png',
-	alt: 'Unbeholden: software, and the infrastructure behind it',
+	alt: `${site.name}: ${site.tagline}`,
 	width: 1200,
 	height: 630,
 };
 
 const {
 	title,
-	description = `${site.tagline}. Self-hosting, homelab and networking, Linux and agent tooling, on hardware I own.`,
+	description = `${site.tagline}. Self-hosting, homelab and networking, Linux and agent tooling.`,
 	image = card,
 	article,
 	profile = false,
@@ -45,7 +45,7 @@ const {
 	</head>
 	<body>
 		<a href="#main" class="chip fixed top-3 left-3 z-20 -translate-y-24 focus:translate-y-0">Skip to content</a>
-		<HiringBanner />
+		{!article && <HiringBanner />}
 		<div class="mx-auto flex min-h-screen max-w-page flex-col px-4 pt-8 pb-12 sm:px-10 sm:pt-12">
 			<Masthead />
 			<main id="main" class="flex-1"><slot /></main>

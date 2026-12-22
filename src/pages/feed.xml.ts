@@ -4,6 +4,7 @@ import { getContainerRenderer } from '@astrojs/mdx/container-renderer';
 import type { APIRoute } from 'astro';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { Feed } from 'feed';
+import { site as blog } from '../data/site';
 import { absoluteUrls, listEntries } from '../lib/entries';
 
 export const GET: APIRoute = async ({ site }) => {
@@ -20,8 +21,7 @@ export const GET: APIRoute = async ({ site }) => {
 
 	const feed = new Feed({
 		title: 'Unbeholden',
-		description:
-			'Software, and the infrastructure behind it. Every entry in full, so you can read it without loading the site.',
+		description: `${blog.tagline}. Every entry in full, so you can read it without loading the site.`,
 		id: url('/'),
 		link: url('/'),
 		feedLinks: { atom: url('feed.xml') },

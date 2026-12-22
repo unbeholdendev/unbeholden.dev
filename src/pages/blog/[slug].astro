@@ -1,24 +1,19 @@
 ---
 import { render } from 'astro:content';
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
-import { listEntries, articleStats, day, readTime } from '../../lib/entries';
+import HiringBanner from '../../components/HiringBanner.astro';
+import Link from '../../components/Link.astro';
+import { follow, site } from '../../data/site';
+import { entryPaths, articleStats, day, readTime } from '../../lib/entries';
 
-export async function getStaticPaths() {
-	const entries = await listEntries();
-	return entries.map((entry, i) => ({
-		params: { slug: entry.id },
-		props: { entry, n: entries.length - i, newer: entries[i - 1], older: entries[i + 1] },
-	}));
-}
+export const getStaticPaths = entryPaths;
 
 const { entry, n, newer, older } = Astro.props;
 const { title, date, summary, topic, poster, video, updated } = entry.data;
 const { Content } = await render(entry);
 const { minutes } = articleStats(entry);
 
-// 1.91:1, the ratio every card is laid out at, cropped from the 16:9 poster.
-const social = await getImage({ src: poster.src, format: 'jpg', width: 1200, height: 630 });
 const PosterFrame = video ? 'a' : 'div';
 const watch = video && `https://www.youtube.com/watch?v=${video.id}`;
 ---
@@ -26,7 +21,7 @@ const watch = video && `https://www.youtube.com/watch?v=${video.id}`;
 <Layout
 	{title}
 	description={summary}
-	image={{ src: social.src, alt: poster.alt, width: 1200, height: 630 }}
+	image={{ src: `/blog/${entry.id}.png`, alt: `${site.name}: ${title}`, width: 1200, height: 630 }}
 	article={{ published: date, updated }}
 >
 	<article
@@ -63,6 +58,11 @@ const watch = video && `https://www.youtube.com/watch?v=${video.id}`;
 
 		<div class="article mt-12 min-w-0 lg:col-start-2"><Content /></div>
 	</article>
+
+	<p class="mt-10">
+		Follow along by <Link href={follow.feed} class="link">feed</Link>, or on <Link href={follow.x} class="link">X</Link> or <Link href={follow.nostr} class="link">Nostr</Link>.
+	</p>
+	<HiringBanner end />
 
 	<nav aria-label="Other entries" class="mt-10 grid gap-x-10 gap-y-6 md:grid-cols-2">
 		{

@@ -17,6 +17,14 @@ export async function listEntries() {
 	return entries.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
+export async function entryPaths() {
+	const entries = await listEntries();
+	return entries.map((entry, i) => ({
+		params: { slug: entry.id },
+		props: { entry, n: entries.length - i, newer: entries[i - 1], older: entries[i + 1] },
+	}));
+}
+
 export function articleStats(entry: Pick<CollectionEntry<'entries'>, 'body'>) {
 	const prose = (entry.body ?? '')
 		.replace(/```[\s\S]*?```/g, '')

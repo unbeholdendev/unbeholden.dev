@@ -10,105 +10,106 @@ poster:
 
 import SendLoop from './send-loop.svg';
 
-I was selling some bitcoin in person, on a new Linux laptop. I opened Sparrow to send the
-coins, and it couldn't open the camera because a system library was missing. I had no quick
-alternative to finish the deal.
+I was selling some bitcoin in person and had a new Linux laptop with me. I opened Sparrow to
+send it and the camera wouldn't open, because a system library was missing. I had no other
+quick way to finish the deal.
 
-A wallet in a browser tab would have done it. So I'm building one:
-[Unbeholden Wallet](https://wallet.unbeholden.dev). It's a watch-only Bitcoin wallet that runs in
-a browser, on a phone or a computer, with nothing to install. You choose which node it connects
-to, and it never holds a key.
+A wallet in a browser tab would have solved it, so I'm building one, [Unbeholden
+Wallet](https://wallet.unbeholden.dev). It's watch-only, which means it can see your coins but
+never holds the key you'd need to spend them.
 
-It's on-chain only for now. Lightning may come later, and so might other things, but I'll see
-how it goes.
+<span id="why-not-sparrow">I have nothing against Sparrow, it's great.</span> But it's desktop
+only and you have to install it on every machine, while most of the time I just want to check
+the balance, look through the history or see which coins I have. I shouldn't need to install
+anything for that.
 
-## Why not Sparrow
+The wallets that do run anywhere tend to be custodial, or tied to a company's server that sees
+every address you look up, or they can't talk to my node. And I already run [Bitcoin Core and
+Fulcrum at home](/blog/running-my-own-bitcoin-and-lightning-node), so I wanted something that
+uses those and nothing else.
 
-Sparrow is great, and it's what I used. But it only runs on a desktop, and every machine I want it
-on needs it installed. Most of what I do with a wallet is read-only: check a
-balance, look through history, see which coins I hold. None of that should need software
-installed on the machine in front of me.
+There's also a grimmer case, where you've had to leave the country or lost access to your
+computer but still have your hardware wallet. With this you could check your balance or even
+send from a borrowed phone.
 
-The wallets that run anywhere tend to be custodial, or tied to a company's server that sees every
-address you look up, or unable to talk to my node. I already run
-[Bitcoin Core and Fulcrum at home](/blog/running-my-own-bitcoin-and-lightning-node), so I wanted
-a wallet that uses that and nothing else.
+## Sending without the key
 
-If you have to leave your country or lose access to your computer, you may still have your
-hardware wallet. A browser wallet lets you check your balance or send a payment from a borrowed
-phone or laptop. If you can't reach your own node, you can use a browser-compatible public
-Electrum server, though its operator can see the addresses you look up.
+<span id="what-it-does">You give it a descriptor or an xpub from your signer (the public part,
+so enough to work out your addresses but not to spend from them) and the address of an Electrum
+server or an Esplora API.</span> There's no default server, so it does nothing until you enter
+yours. If your node is down, you can use a public Electrum server that works from a browser,
+but whoever runs it can see the addresses you look up.
 
-## What it does
-
-You give it a descriptor or an xpub from your signer. It works out your addresses, syncs from your
-chosen Electrum server or Esplora API, and shows your balance, history, addresses and coins. It
-handles single-signature `wpkh` and `tr` wallets, and `wsh` multisig, on mainnet, signet and
-regtest.
-
-To send, it builds a PSBT and shows it as an animated QR code. You hold the screen up to an
-air-gapped signer such as a SeedSigner, it signs, and you scan the signed transaction back with
-the camera. A file works too. Then the wallet broadcasts it through your chosen server.
-
-The send screen starts from your coins. As you pick them it shows the fee and the change, and
-which coins you'd be linking together on-chain that weren't linked before. In the wallets I know,
-coin selection is behind an advanced toggle, and none of them tell you that.
-
-Some other things I wanted:
-
-- labels in BIP329, so they move in and out of other wallets
-- fee suggestions from your chosen node's mempool, and fee bumps when a payment gets stuck
-- amounts in BTC or sats, and no fiat anywhere
-- an encrypted vault in the browser, unlocked with a password
-
-There's no default server. Until you enter yours, it does nothing. If your Electrum server only
-speaks TCP, as [electrs](https://github.com/romanz/electrs) does, the container below has a bridge for it.
-
-## Why it can't spend your coins
-
-The wallet never sees a private key. The worst a bug or a tampered copy can do is show you the
-wrong thing or build the wrong transaction, and your signer still shows you the addresses and
-amounts before you approve. That's a much smaller risk than a wallet that can spend on its own,
-and it's the reason I was willing to put a wallet on a web page at all.
+When you want to send, the wallet builds an unsigned transaction (a PSBT) and shows it as an
+animated QR code. You hold the screen up to an air-gapped signer such as SeedSigner, approve it
+there, scan the signed transaction back with the camera and the wallet broadcasts it through
+your server. If the camera lets you down, a file works too.
 
 <figure><SendLoop /></figure>
 
-## What a hosted copy can't protect you from
+<span id="why-it-cant-spend-your-coins">The key never leaves the signer, and that's why I was
+willing to put a wallet on a web page at all.</span> The risk is much smaller than with a
+wallet that can spend on its own, but it's still there. A bug or a tampered copy could show you
+the wrong thing or build the wrong transaction, so read the addresses and amounts on the signer
+before you approve, not just the ones in the browser.
 
-There's a copy anyone can open at [app.wallet.unbeholden.dev](https://app.wallet.unbeholden.dev).
-It's for a phone, or a borrowed laptop in an emergency. On a computer that isn't yours, delete the
-vault in Settings when you're done.
+The send screen starts with your coins. In the wallets I know, picking them is behind some
+advanced toggle, and none of them tell you which coins you'd be linking together (if they
+weren't already) by spending them at once. Here you see that as you pick, along with the fee
+and the change.
 
-Whoever controls the domain could serve you different code, for example to show you a receive
-address that isn't yours. Nothing in a web page can rule that out.
+It handles single-signature wallets (`wpkh` and `tr`) and `wsh` multisig, and it's on-chain
+only for now. Lightning may come later, maybe other things too, I'll see how it goes. There's
+no fiat anywhere, just BTC or sats, because that's how I wanted it.
 
-After the first load a service worker pins the code, so a new version only runs when you choose
-to reload into it. It makes no requests to anyone but your chosen server, with no analytics,
-CDN or remote fonts, and a Content Security Policy blocks other kinds of request. Builds are
-reproducible, and each release publishes the hashes of its files, so you can check that a copy
-matches the source.
+## The hosted copy
 
-For regular use, run your own copy. It's one container:
+<span id="what-a-hosted-copy-cant-protect-you-from">I host a copy at
+[app.wallet.unbeholden.dev](https://app.wallet.unbeholden.dev) that anyone can use.</span> It's
+there for your phone, or for a borrowed laptop in an emergency. For regular use, please run
+your own.
+
+That's because you're trusting whoever controls the domain. They could serve you different
+code, for example one that shows a receive address that isn't yours, and approving things on
+the signer won't save you there because you're not signing anything when you receive. Nothing
+in a web page can rule that out. There is a service worker that keeps the code from your first
+load and only runs a new version when you choose to reload into it, but don't count on it
+against a hostile host.
+
+Your wallets are saved in the browser, in a vault that's encrypted only if you set a password.
+Without one, anyone using that browser can see them, so set one. And if the computer isn't
+yours, delete the vault in Settings when you're done.
+
+The app itself talks only to the server you chose, so no analytics, CDN or remote fonts. The
+Content Security Policy blocks other kinds of request, but it can't know your server in
+advance, so it has to allow connections to any host. Sticking to yours is up to the app's own
+code.
+
+## AI wrote the code
+
+<span id="how-it-was-built">All of the code is written by AI agents, and you should know that
+before you trust it with your data.</span> I decide what the wallet does and they write it,
+each in a container, and open pull requests on the Forgejo (a self-hosted GitHub, more or less)
+I run at home. [A reviewer bot](/blog/a-reviewer-for-my-agents) checks every one before I
+review it myself. By hand it would have taken me far longer.
+
+## Trying it
+
+The [demo](https://demo.wallet.unbeholden.dev) is the real app on a wallet with a made-up
+history. It doesn't talk to any server, so you don't need a node to look around.
+
+To run your own copy, it's one container:
 
 ```sh
 curl -O https://raw.githubusercontent.com/unbeholdendev/unbeholden-wallet/main/compose.yaml
 docker compose up -d
 ```
 
-That serves it on `http://localhost:8080`. To open it on your phone, put https in front of it,
-with Tailscale or Caddy for example. The
-[self-hosting guide](https://wallet.unbeholden.dev/self-hosting.html) has the details, including
-how to give your node a certificate the browser will accept.
+Then open `http://localhost:8080`. To use it on your phone, you'll need to put HTTPS in front
+of it, with Tailscale or Caddy for example. And if your Electrum server only speaks TCP, as
+[electrs](https://github.com/romanz/electrs) does, there's a bridge for it in the container.
 
-## How it was built
-
-AI wrote the code, under my direction. Agents work on it in containers, open pull requests on
-Forgejo at home, and [a reviewer bot](/blog/a-reviewer-for-my-agents) goes through each one
-before I do. I decide what it does and review the work. Writing it by hand would have taken far
-longer, but you should know how it was made before you trust it with your data.
-
-## Trying it
-
-The [demo](https://demo.wallet.unbeholden.dev) is the real app on a wallet with made-up history.
-It talks to no server, so you don't need a node to try it. When you're ready to use your own
-coins, open the wallet and point it at a node of your choosing, or run it yourself.
+The rest is in the [self-hosting guide](https://wallet.unbeholden.dev/self-hosting.html),
+including how to give your node a certificate the browser accepts. The builds are reproducible
+and each release publishes the hashes of its files, so you can also check a copy against the
+source.

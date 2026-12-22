@@ -10,71 +10,68 @@ poster:
 
 import Architecture from './architecture.svg';
 
-I moved off macOS recently and put Fedora on a new laptop, set up by hand like everyone does
-the first time. The laptop turned out to be faulty, so I sent it back and dug an old ThinkPad
-out of a drawer.
+I've had to set up a Linux laptop by hand twice in a few months. First I moved off macOS and
+put Fedora on a new laptop, which turned out to be faulty, so I sent it back, dug an old
+ThinkPad out of a drawer and started again.
 
-The second install was quicker because I had dotfiles, so my shell and editor were sorted in
-minutes. The rest of the day went on everything else. Dotfiles stop at `$HOME`. The packages,
-the services, the mounts, the fixes I'd made once and forgotten about: all of that was recorded
-only on a laptop that was already in the post. So I redid it from memory, and not well.
+The second time was quicker because I had my dotfiles, so the shell and the editor were sorted
+in minutes. Then I spent the rest of the day on everything else. Dotfiles stop at `$HOME`, and
+the packages, services, mounts and all the fixes I'd done once and forgotten about were only
+recorded on the laptop that was already in the post. I redid them from memory, not very well.
 
-I didn't expect a third machine any time soon. What bothered me was that the parts of the
-system I cared about most were the parts I'd never written down.
+I didn't expect to need a third machine any time soon. It just bothered me that the parts of
+the system I cared about most had never been written down, and I wanted that done before there
+was a third time. Now they are, and I wrote almost none of it.
 
-So now all of it is declared, and I wrote almost none of it myself. I already had an agent
-working on my other repositories from a container. This became one more repository for it.
+## Getting an agent to write it
 
-## Two machines
+The ThinkPad (a T460s) runs [NixOS](https://nixos.org) now, so the whole system is described in
+config files and built from them. On top of that there's
+[niri](https://github.com/niri-wm/niri), a tiling window manager, and
+[noctalia](https://github.com/noctalia-dev/noctalia) for the bar and the rest of the desktop.
 
-The laptop is that ThinkPad, a T460s, now running [NixOS](https://nixos.org) with
-[niri](https://github.com/niri-wm/niri) and [noctalia](https://github.com/noctalia-dev/noctalia).
-It's a thin client. The real work happens on a host in the cupboard, and the agent has never
-logged into the laptop.
+Nix has a steep learning curve and I think it's a lot to ask of anyone. But I already had an
+agent working on my other repos from a container, so this was one more repo for it. It wrote
+the disk layout, the window manager config, the shell, even the module that installs the
+command I apply it all with, and I read what came out instead of learning Nix one module at a
+time. Most of the benefit comes from having the config declared at all, by the way, not from
+Nix specifically.
 
-I didn't learn Nix one module at a time. The agent wrote the configuration and I read what it
-produced: the disk layout, the window manager, the shell, and the module that installs the
-command I use to apply it all.
+<span id="one-repository-three-profiles">It's all one [Nix
+flake](https://nix.dev/concepts/flakes.html),</span> which means the inputs are pinned and I
+get the same result if I rebuild it later. It covers the laptop, the LXC on my server where the
+dev containers run, and the containers themselves. Those last two are Debian and I wanted them
+to stay Debian, so they only get [Home Manager](https://github.com/nix-community/home-manager),
+which looks after the `$HOME` side and doesn't need NixOS. I end up with the same shell on the
+laptop, on the server over SSH and in the containers the agents work in.
 
-## One repository, three profiles
+## What the agent can reach
 
-Quick background if you haven't used them: a [Nix flake](https://nix.dev/concepts/flakes.html)
-describes a system with its inputs pinned, so building it again later gives the same result.
-[Home Manager](https://github.com/nix-community/home-manager) handles the `$HOME` side, and
-also runs on its own on distributions other than NixOS. The system side is NixOS itself, which
-is exactly the part my Fedora dotfiles couldn't cover.
-
-The flake has one `nixosConfigurations.t460s` and three `homeConfigurations`: `pycan@t460s` for
-the laptop, `root@deb-agent` for the LXC that runs the dev containers, and `container` for every
-container, since a container's hostname is a random ID. Home Manager runs standalone on those
-last two, so Debian stays Debian.
-
-I get the same shell on the laptop, over SSH on the host, and in the containers the
-agent works in. One file builds all three.
-
-## Why I'm happy to point an agent at it
-
-All it can produce is a diff.
+<span id="two-machines">The laptop is really just a thin client.</span> The work happens in dev
+containers on a Proxmox host in the cupboard, and that's the only place an agent runs. None of
+them has ever logged into the laptop.
 
 <figure><Architecture /></figure>
 
-The dev containers have no credentials for the laptop and no network path to it. An agent can
-edit Nix files in a clone and push a branch to [Forgejo](https://forgejo.org), which is
-another LXC on the same host, and that's it. Nothing it writes runs anywhere, and the branch
-never leaves that box.
+The containers have no credentials for the laptop and no network path to it. What the agent can
+do is edit the Nix files in its own clone and push a branch to [Forgejo](https://forgejo.org),
+the Git server I host in another LXC on the same box.
 
-Its token belongs to an agent user that can push branches and open pull requests on any of my
-repos, but can't merge to main on any of them. Forgejo enforces that, and the agent can't touch
-Forgejo's settings, so I'm not relying on it to behave.
+<span id="why-im-happy-to-point-an-agent-at-it">I run it with permissions off, so it never
+stops to ask for permission.</span> I'm happy to do that here because all it can give me is a
+diff, and I'm not relying on it to behave. Its token belongs to a separate Forgejo user that
+can push branches and open PRs on any of my repos, but can't merge to main on any of them or
+touch the Forgejo settings, and it's Forgejo that enforces that. Prompts on top would be
+theatre. I'd rather review once, on the diff.
 
-Because of that I run it with permissions off and no prompts. A prompt asks me to approve an
-action, but the only action here is writing a file in a container that can't reach the laptop.
-Clicking yes or no would be theatre. I review once, on the diff.
+It isn't sealed off, though. The containers have open internet because the agent needs package
+registries and docs, and there are two secrets inside, the Forgejo token and the agent's own
+login. Those could still leak, the laptop's keys just aren't there to be leaked. I type the
+token in when I create the container and never put it in a remote URL, since Git would then
+save it in `.git/config`.
 
-The containers do have open internet access. They need package registries and docs, and the
-only secret inside is a token that can't merge anything.
-
-Applying changes is my job. I run `dots`, a three-line script the repo installs for itself:
+Once I've merged something, I run `dots` on the laptop, a three-line script the repo installs
+for itself:
 
 ```bash
 git -C "$dotfiles" switch main
@@ -82,68 +79,66 @@ git -C "$dotfiles" pull --rebase --autostash
 sudo nixos-rebuild switch --flake "$dotfiles#t460s"
 ```
 
-That's the laptop version. The LXC has no system side, so there the last line is a
-`home-manager switch`. If a change breaks something, the previous generation is still in the
-boot menu.
+(On the LXC there's no system side, so the last line is `home-manager switch`.)
 
-## It tests its own changes
+So nothing the agent writes runs outside its own container until I've merged it and applied it.
+Applying it is a rebuild with `sudo` though, so the diff does need reading. If I let something
+broken through anyway, the previous generation is still in the boot menu.
 
-I don't want to review a change the agent hasn't tried. Here it can try it on itself, because
-the `container` profile is the environment it's running in:
+## Trying a change before I see it
+
+<span id="it-tests-its-own-changes">I don't want to review a change the agent hasn't even
+tried.</span> For the shell that's easy, because the container it works in is set up from the
+same repo. It can apply the change to itself, and if it breaks the shell, it's broken its own.
 
 ```bash
 ./install.sh container   # run it twice: it has to be idempotent
 zsh -ic exit             # should print nothing
 ```
 
-If it breaks the shell, it breaks its own shell, straight away, in a container I can throw
-away.
-
-The system side gets checked without a NixOS machine anywhere:
+The system side is harder as there's no NixOS machine for it to try things on. But Nix can
+evaluate the full config of a laptop the container has never seen:
 
 ```bash
 nix eval .#nixosConfigurations.t460s.config.system.build.toplevel.drvPath
 ```
 
-That evaluates the full configuration of a laptop the container has never seen. A broken
-module, an option that doesn't exist, a package renamed upstream: they all fail right there on
-Debian, not when I reboot into them.
+A broken module, an option that doesn't exist or a package that got renamed upstream will all
+fail right there on Debian, so I don't find out when I reboot.
 
 ## Day to day
 
-The dev containers are long-running. I keep them in [herdr](https://herdr.dev), a terminal
-multiplexer with a sidebar showing which agent is in which pane and what it's doing. There are
-usually a few going on different repos, and none of them can see each other's files.
+I keep the containers running in [herdr](https://herdr.dev), a terminal multiplexer with a
+sidebar that shows which agent is in which pane and what it's doing. There are usually a few of
+them on different repos and none can see the others' files. I can close the lid whenever I want
+and nothing stops, then I SSH back in, attach, and it's all as I left it, plus whatever
+finished in the meantime. I've read the end of a long run on my phone on a train.
 
-I close the lid whenever I like and nothing stops. When I SSH back in and attach to herdr,
-everything is where I left it, plus whatever finished while the laptop was shut. I've read the
-end of a long run on my phone on a train.
-
-The ThinkPad was meant to be temporary. Since the work happens on the other machine, it's
-become my everyday laptop, and a faster one wouldn't change much.
+The ThinkPad was meant to be temporary, but it's my everyday laptop now. With the work
+happening elsewhere, a faster one wouldn't change much.
 
 ## The downsides
 
-My working day now depends on the box in the cupboard. If my power or internet goes, so does
-everything else. And a long-running container is a pet: it drifts from its definition
-without telling you, and you only find out what you'd come to rely on when you rebuild it.
+My working day now depends on a box in a cupboard. If the power or the internet goes out,
+everything's out.
 
-Nix is a lot to ask of anyone. Most of the benefit here comes from the config being
-declarative, not from Nix in particular, but Nix is what I use, and the learning curve is
-steep.
+The containers are also long-running, so each one is a bit of a pet. It slowly drifts from
+what's in the repo and doesn't tell you, and you only learn what you were relying on when you
+rebuild it.
 
-Secrets need care. Each container gets one credential, a Forgejo token, which I type in when
-it's created. It never goes in a remote URL, because that writes it into `.git/config`, and a
-push can carry it out from there. My wifi key sits in a mode 600 file outside the repo, because
-NixOS copies network profiles into the Nix store, and the store is world readable.
+Then there's Nix itself. A flake only sees files that Git tracks, so a new module needs a `git
+add` before you switch, otherwise Nix acts as if it isn't there. Home Manager won't overwrite a
+file that's already where it wants to put one, which is the error I hit most (still the right
+call, I think). And if an app likes to rewrite its own config, that config can't live in the
+read-only Nix store, so I symlink it out to the clone and then merely using the app leaves the
+repo dirty.
 
-And the traps are odd ones. A flake only sees files git tracks, so a new module needs a
-`git add` before you switch, or Nix acts as if it isn't there. Home Manager won't overwrite a
-file that's already where it wants to put one. That's the right call, and it's also the error I
-hit most. Anything an app rewrites itself can't live in the read-only store, so it gets
-symlinked out to the clone, and then just using the app leaves the repo dirty.
+If you're copying any of this, watch out for the wifi key. NixOS copies network profiles into
+the Nix store and anyone on the machine can read that, so mine is in a file outside the repo
+with mode 600.
 
-## Will it hold up?
+## What I haven't tested
 
-The T460s is my first NixOS machine, and I'll replace it at some point. I haven't yet tested
-whether this configuration is enough to set up its replacement.
+<span id="will-it-hold-up">I don't know yet if the config is enough to set up a replacement
+laptop.</span> The T460s is my first NixOS machine and I'll have to replace it at some point,
+so I'll find out then.

@@ -10,118 +10,104 @@ poster:
 
 import Payment from './payment.svg';
 
-Every payment you make through a bank is one the bank agreed to. It can hold a transfer for
-review, close your account with a letter and no reason, or decide that your country, your job or
-the person you're paying is too risky. It says yes most of the time, so you forget you were
-asking. And [1.3 billion adults](https://www.worldbank.org/en/publication/globalfindex) never
-get to ask, because nobody will open them an account.
+A while ago my bank stopped a larger payment I was trying to make and only let it through once
+I'd explained what it was for. Nothing came of it, but I didn't like having to justify spending
+my own money and I'd rather not do it again.
 
-I want to move my money without asking anyone. Bitcoin can do that, but only if you run it
-yourself. Leave your coins on an exchange, or use a wallet that talks to someone else's server,
-and you've swapped one gatekeeper for another.
-
-So I run Bitcoin Core and LND on a box at home, with a Lightning Address server I wrote.
-When I pay someone, it goes out over my channels. When someone pays me, any address at this
-domain works, `hello@unbeholden.dev` or anything else you like, and my phone buzzes when it
-lands.
-
-## Why bother
-
-A while ago my bank stopped a larger payment I tried to make. It only went through once I'd
-explained what the money was for. Nothing came of it, but I didn't like having to justify
-spending my own money, and I'd rather not do it again.
-
-Others have had it much worse. In 2022 Canada used emergency powers to have banks
-[freeze the accounts](https://www.cbc.ca/news/politics/ottawa-protests-frozen-bank-accounts-1.6355396)
-of people linked to the convoy protests, with no court order, and a court later ruled that
-unlawful. In 2020 Nigeria's central bank
-[froze the accounts](https://www.hrw.org/news/2020/11/13/nigeria-punitive-financial-moves-against-protesters)
+<span id="why-bother">Mostly the bank just says yes, so you forget you're asking at all.</span>
+But it can also hold a transfer for review, or close your account with a letter that doesn't
+say why, and some people have had it a lot worse than me. In 2022 Canada used emergency powers
+to have banks [freeze the
+accounts](https://www.cbc.ca/news/politics/ottawa-protests-frozen-bank-accounts-1.6355396) of
+people linked to the convoy protests, without a court order (a court later ruled it unlawful).
+In 2020 Nigeria's central bank [froze the
+accounts](https://www.hrw.org/news/2020/11/13/nigeria-punitive-financial-moves-against-protesters)
 of people who'd raised money for the #EndSARS protests against police brutality. Whatever you
-think of the protests, in both cases someone other than the account holders decided their money
-couldn't move.
+think of either protest, somebody other than the account holders decided that the money
+couldn't move. And [1.3 billion adults](https://www.worldbank.org/en/publication/globalfindex)
+don't have an account to begin with.
 
-With a full node I check every rule myself instead of trusting someone who says they did.
-Lightning on top settles against that node, so no provider sees what I send or receive, and none
-of them can stop serving my country next quarter.
+With Bitcoin you don't have to ask anyone, but only if you run it yourself. If your coins sit
+on an exchange, or your wallet uses someone else's server, that's just another gatekeeper. So I
+run [Bitcoin Core](https://bitcoincore.org) and [LND](https://github.com/lightningnetwork/lnd)
+(a Lightning node, so payments go through channels with other nodes) on a box at home. There's
+no payment provider who sees what I send or receive, or who can decide to stop serving my
+country next quarter. You can pay me at any address on this domain, `hello@unbeholden.dev` or
+anything else you come up with, and my phone buzzes when it arrives.
 
 ## What it costs
 
-**A terabyte and two days.** It's a full node without pruning. The container with Bitcoin Core,
-LND and Fulcrum is about 1 TB, and the initial sync took two days.
+Disk space, first of all. It's a full node with no pruning, and the Proxmox container with
+Bitcoin Core, LND and [Fulcrum](https://github.com/cculianu/Fulcrum) (an Electrum server, so
+that my wallets use my own node too) takes up about 1 TB. The initial sync took 2 days.
 
-**Capital, and some work to receive.** To receive over Lightning you need inbound capacity:
-someone else's coins on their side of a channel with you. A new node has none. I opened a
-channel, then swapped part of it out through [FixedFloat](https://ff.io), which moved those sats
-to the other side and gave me room to receive.
+Then there's receiving, which doesn't work out of the box. Somebody else has to have coins on
+their side of a channel with you before you can be paid over Lightning, and on a new node
+nobody does. I opened a channel and swapped part of it out through [FixedFloat](https://ff.io),
+an exchange service, which moved those sats to the other side and gave me some room to receive.
 
-**The node has to be up to get paid.** The recipient's node has to answer for a Lightning
-payment to go through. If my box at home is down, the payment just fails, where an email would
-be retried for days.
+The node also has to be up, since it needs to answer for a payment to go through. If my box at
+home is down when you're trying to pay me, the payment just fails (an email would at least be
+retried for days).
 
-**Backups you can't get wrong.** Lose the seed and the channel backup and you lose whatever is
-in your channels. LND's
-[recovery guide](https://docs.lightning.engineering/lightning-network-tools/lnd/recovery-planning-for-failure)
-covers both, and it's worth reading before you put money in.
+And please be careful with backups. You need both the seed and the channel backup, because
+losing either of them can cost you what's in your channels. LND has a [recovery
+guide](https://docs.lightning.engineering/lightning-network-tools/lnd/recovery-planning-for-failure)
+that covers both and it's worth reading before you put any money in.
 
-## The setup
+## How a payment gets to my house
 
-The pieces:
+<span id="the-setup">Nothing at home is open to the internet and I haven't forwarded any ports,
+but the address is still on the root domain.</span> That works because the VPS serving this
+site (it's called Giran) is connected to the box at home over a tailnet, a private network
+between my machines. It's managed by [Headscale](https://github.com/juanfont/headscale), which
+is the self-hosted version of Tailscale's control server. How I set that up, and why I didn't
+just forward a port, is for a later entry.
 
-- An LXC at home running [Bitcoin Core](https://bitcoincore.org),
-  [LND](https://github.com/lightningnetwork/lnd) and [Fulcrum](https://github.com/cculianu/Fulcrum),
-  an Electrum server, so my wallets use the node at home.
-- [unbeholden-lnurl](https://github.com/unbeholdendev/unbeholden-lnurl), about 1,300 lines of Go,
-  next to LND. It answers Lightning Address lookups, asks LND for invoices, and posts to ntfy.
-- An [ntfy](https://ntfy.sh) server, for push notifications to my phone.
-- Giran, the VPS that serves this site, joined to the home box over a tailnet managed by
-  [Headscale](https://github.com/juanfont/headscale).
-
-Nothing at home is open to the internet. A wallet looking up `hello@unbeholden.dev` asks this
-site for `/.well-known/lnurlp/hello`. The site passes that over the tailnet to the LNURL server,
-along with the host that was asked for, so the invoice callback URL uses `unbeholden.dev`.
-That's how the address lives on the root domain while the node sits on a home connection with no
-ports forwarded.
+So when your wallet looks up `hello@unbeholden.dev`, it asks this site for
+`/.well-known/lnurlp/hello` and the site passes that over the tailnet to an LNURL server at
+home. It also passes along the host you asked for, so that the callback URL your wallet gets
+back is on `unbeholden.dev` as well.
 
 <figure><Payment /></figure>
 
-How I set up Headscale, and why I didn't just forward a port, is a later entry.
+## The LNURL server
 
-## Why write my own LNURL server
+<span id="why-write-my-own-lnurl-server">I did look at the existing ones first, but bending
+someone else's project to fit looked more tedious than writing my own.</span> There also isn't
+that much to it. A Lightning Address is a thin layer over LNURL-pay, where the wallet turns
+`name@domain` into `GET /.well-known/lnurlp/name` and gets back a small JSON with a callback
+URL and the amounts you accept. It calls the callback with an amount, the server asks LND for
+an invoice and returns it, and the wallet pays it.
 
-I looked at existing ones first. Bending someone else's project into what I wanted looked more
-tedious than writing it myself. It's one small Go server that does LNURL-pay, LNURL-withdraw and
-ntfy notifications.
+Mine is [unbeholden-lnurl](https://github.com/unbeholdendev/unbeholden-lnurl), about 1,300
+lines of Go. A `*` entry in the config makes it answer to any name, and if you want one of them
+to have its own description or limits, you give it a named entry and that takes priority.
 
-A Lightning Address is a thin layer over LNURL-pay. A wallet turns `name@domain` into
-`GET /.well-known/lnurlp/name` and gets back a small JSON document with a callback URL and the
-amounts it accepts. It calls the callback with an amount, the server asks LND for an invoice and
-hands it back, and the wallet pays it.
+I've also added notifications through [ntfy](https://ntfy.sh), which I host as well and which
+pushes them to my phone. I get the first one as soon as an invoice is created, with the
+address, the amount in sats and the payer's comment if there is one. The second comes when LND
+says it's been settled. So if a payment never arrives, I can at least see that somebody got
+this far.
 
-A `*` entry in the config makes the server answer for any name. Named entries take priority, if
-I want one with its own description or limits. It talks to LND with an
-invoice-only macaroon, so it can create invoices but can't move funds or read my channels.
+For all of that, the server only needs an invoice-only macaroon (LND's access token), so it can
+create invoices but can't move funds or read channels. It can also do LNURL-withdraw, which is
+for giving sats away. You can leave a tip in a restaurant as a QR code, the staff scan it and
+claim the sats into their own wallet, and you get a notification when they do. That one needs a
+macaroon that can pay though, so if you want to use it, you're trusting the server with your
+money.
 
-I added notifications with two hooks:
-
-1. When the callback creates an invoice, the server posts to ntfy with the address, the amount
-   in sats, and the payer's comment if they left one. If a payment never arrives, I can see it
-   got this far.
-2. The server subscribes to LND's invoice stream and posts again when an invoice settles.
-
-LNURL-withdraw is for tips. I can leave one in a restaurant as a QR code. The staff scan it,
-claim the sats into their own wallet, and I get a notification when they do.
-
-The code is public from today, MIT licensed, on GitHub:
+It's MIT licensed and the code is on GitHub at
 [unbeholdendev/unbeholden-lnurl](https://github.com/unbeholdendev/unbeholden-lnurl).
 
-## Should you?
+## If you're thinking about it
 
-If you just want to hold some bitcoin, start smaller. A hardware wallet and your own full node
-do that without the Lightning upkeep.
+<span id="should-you">If you just want to hold some bitcoin, I'd start smaller, with a hardware
+wallet and your own full node.</span> You don't have to look after any Lightning channels that
+way.
 
-If you want to pay and be paid without asking anyone, and you already run a server that stays
-up, it's very doable. It needs some capital for channels, and the LNURL part is smaller than it
-looks.
-
-[MiniBolt](https://github.com/minibolt-guide/minibolt) walks through the whole stack on an
-ordinary PC, and [RaspiBolt](https://raspibolt.org) does the same on a Raspberry Pi. If you'd like a hand with yours, [get in touch](/contact).
+But if you want to pay and get paid without asking, and you already run a server that stays up,
+it's very doable. You'll need some money to put into channels, and the LNURL part is smaller
+than it looks. [MiniBolt](https://github.com/minibolt-guide/minibolt) walks you through the
+whole stack on an ordinary PC and [RaspiBolt](https://raspibolt.org) does the same on a
+Raspberry Pi. If you'd like a hand with yours, [get in touch](/contact).

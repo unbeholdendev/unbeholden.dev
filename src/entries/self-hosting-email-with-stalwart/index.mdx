@@ -10,69 +10,49 @@ poster:
 
 import Traffic from './traffic.svg';
 
-The standard advice is not to self-host email. Nothing you send will get delivered, the big
-providers will bin it, and you'll lose your weekends to spam filters. I did it anyway. It took
-one long day, and most of those warnings turned out to be out of date or fixable. I now run
-mail for several domains and a few family members on a small VPS.
+The usual advice on self-hosting email is don't. It won't get delivered, the big providers will
+bin it and you'll lose your weekends to spam filters. I did it anyway, for several domains and
+a few family members, and most of those warnings turned out to be out of date or at least
+fixable.
 
-## Why bother
+It did take me one long day (around 14 hours), but most of that went into three problems that
+I'll get to below. Had I known about them in advance, I reckon it would've been about two.
 
-Most of the usual reasons aren't very good. Small inboxes, no custom domains, ads in the web
-client: Fastmail or Migadu fix all of that for a few euros a month. If that were all, I'd have
-just paid.
+## Why I didn't just pay for it
 
-What got me is that every account recovery ends up in your inbox. Password resets, "verify it's
-you" links, all of it. If you rent that inbox, whoever you rent it from holds the keys to
-everything else, and they can take them back. Usually not on purpose: an automated system flags
-your account, the appeal form goes nowhere, and you're locked out of your bank, your registrar
-and your tax account at the same time. It's unlikely, but if it happens it takes everything
-with it.
+<span id="why-bother">The reasons people usually give</span> are small inboxes, no custom
+domains and ads in the web client. I find those pretty weak, because Fastmail or Migadu will
+fix all of them for a few euros a month, and if that was all I wanted, I'd have paid.
 
-Then there's the big free providers scanning your mail as part of the business, and a more
-practical point: no provider, at any price, gives you what your own server does. Unlimited
-domains and addresses, a catch-all on each domain so you can make up a new address for every
-sign-up, plus calendar, contacts and file sync.
+What got me was account recovery. Every password reset and every "verify it's you" link lands
+in your inbox, so whoever runs it holds the keys to everything else you have. They can also
+take them back, usually not even on purpose. Something automated flags your account, the appeal
+form goes nowhere and suddenly you're locked out of your bank, your registrar and your tax
+account at once. It's unlikely, but it takes everything with it if it happens.
 
-## What it costs
-
-**An outbound relay, and the metadata that comes with it.** I send through SMTP2Go rather than
-straight from the VPS. It's the one real compromise here. Getting mail
-from port 25 delivered comes down to reputation, which takes years to build and favours the big
-players. A fresh VPS IP starts out somewhere between suspicious and blocked. SMTP2Go's free tier
-covers personal volume, and the price is that one company sees my outbound metadata: who I
-write to and how often. Incoming mail, which is most of it, never goes near them. It's also
-reversible. Sending directly is a config change, not a rebuild, if I ever want to spend months
-warming up an IP.
-
-**You're the ops team.** Backups, updates, and the chance something breaks while you're up a
-mountain. That's less scary than it sounds, because sending servers retry for days. If mine is
-down, mail arrives late, not never.
-
-**A long day.** Mine was about fourteen hours, and most of it went on the three problems below.
-Knowing them in advance, I reckon it'd take two.
+I also like that I can have as many domains and addresses as I want on my own server, with a
+catch-all on each domain, so every service I sign up for gets its own address.
 
 ## The setup
 
-The pieces:
+It all runs on [Stalwart](https://stalw.art), a mail server written in Rust. It does SMTP,
+IMAP, JMAP, spam filtering, web admin, calendars and contacts in a single binary, and now that
+I've used it, I wouldn't bother wiring Postfix, Dovecot and Rspamd together for a personal
+server.
 
-- A VPS from a provider that allows mail traffic. Its firewall is the outer boundary.
-- [Stalwart](https://stalw.art), a mail server written in Rust. SMTP, IMAP, JMAP, spam
-  filtering, a web admin and CalDAV/CardDAV, in one binary. Having used it, I wouldn't bother
-  wiring Postfix, Dovecot and Rspamd together for a personal server.
-- Dokploy with Traefik, already on the box, owning ports 80 and 443 and handling TLS for the
-  web side (admin UI, client autodiscovery).
-- SMTP2Go for outbound, set up as an MTA route in Stalwart.
-- An API token for my registrar, so Stalwart manages each mail domain's DNS records itself,
-  including DKIM keys and the TXT records for its own certificates.
+Mine sits on a small VPS I already had. If you're getting a new one, check that the provider
+allows mail traffic. The box runs Dokploy (it deploys and manages my containers), which comes
+with Traefik as the reverse proxy on ports 80 and 443.
 
-The decision that mattered most was keeping the mail ports away from the proxy. Ports 25, 465,
-587 and 993 go straight from the container to the host, and only HTTP goes through Traefik.
-SPF checks, rate limiting and IP bans all need the real IP of whoever's connecting, and a proxy
-hides it. That heads off a whole class of problems and causes one, which I'll get to.
+The decision that mattered most was to keep the mail ports away from that proxy. Stalwart needs
+to see the real connecting IP for SPF checks, rate limiting and banning attackers, and behind a
+proxy it wouldn't. So 25, 465, 587 and 993 go straight from the host to the container and only
+HTTP (the admin UI and client autodiscovery) goes through Traefik.
 
 <figure><Traffic /></figure>
 
-The provider firewall has four inbound rules:
+These are the inbound rules for mail in the provider's firewall, on top of 80 and 443 for the
+web side:
 
 ```
 TCP 25   from anywhere   (SMTP, other servers delivering to you)
@@ -81,65 +61,98 @@ TCP 587  from anywhere   (submission, STARTTLS)
 TCP 993  from anywhere   (IMAPS)
 ```
 
-TLS is split in two, which confused me at first. Traefik gets certificates for the web
-hostnames the usual way. Stalwart gets its own for the mail ports with the DNS-01 challenge,
-writing the validation record through the registrar API. Both renew on their own.
+TLS confused me at first, because there are two things getting certificates. Traefik gets the
+ones for the web hostnames with the usual HTTP challenge. Stalwart gets its own for the mail
+ports using DNS-01, where you prove you own the domain with a TXT record, and it writes that
+record itself through the registrar's API. Both renew on their own.
 
-The rest is uneventful. You create one account, add as many addresses on as many domains as you
-want, turn on a catch-all per domain, and everything from Thunderbird to a phone picks up the
-settings from the DNS records Stalwart published. Adding a second domain is one Domain object,
-a registrar API token if it's registered elsewhere, and an SPF edit.
+You give Stalwart an API token from your registrar for that, and it then looks after the rest
+of the mail DNS records too, DKIM keys included. That's also where Thunderbird and my phone got
+their settings from. My clients even picked up the calendar, contacts and file sync during
+autodiscovery, which I hadn't asked for.
 
-## Three things that cost me hours
+After that, it was uneventful. One account can have any number of addresses on any of the
+domains, the catch-all is something you turn on for each domain, and adding a second one meant
+creating one Domain object in Stalwart and editing SPF (plus another API token if it's
+registered elsewhere).
 
-### 1. The proxy gets itself banned
+## Sending through a relay
 
-Stalwart bans IPs automatically, and it's good at it. Brute-force a login or scan ports and your
-IP gets dropped at the socket. The trouble is that every HTTP request through a reverse proxy
-arrives from the proxy's internal IP. So the proxy takes the blame for the whole internet and
-eventually gets banned itself. When that happens, everything behind it goes down together:
-admin UI, autodiscovery, the lot. The docs warn about exactly this, in a paragraph I only read
-afterwards. In my case the ban even survived deleting the blocked IP entry, and the only fix
-that worked was moving the proxy to a different internal address.
+<span id="what-it-costs">The one real compromise is that I don't send directly.</span> Whether
+your mail gets accepted depends on the reputation of your IP, which takes years to build and
+favours the big players anyway. A fresh VPS address starts somewhere between suspicious and
+blocked.
 
-IP-based security only works where the real IPs are visible. The mail ports see them, so bans
-there hit actual attackers. The HTTP side doesn't, so exempt it: put your Docker subnets on
-Stalwart's allowed IP list on day one.
+So outgoing mail leaves through SMTP2Go, set up as an MTA route in Stalwart, and their free
+tier is enough for personal use. It does mean they see who I write to and how often, and they
+could also read the emails themselves unless they're end-to-end encrypted. At least the
+incoming mail, which is most of it, never goes near them. And if I ever want to spend months
+warming up an IP, switching to direct sending is a config change.
 
-### 2. Two ACME clients can't share port 80
+## What took most of the day
 
-Traefik uses the HTTP challenge, so it owns `/.well-known/acme-challenge/` on the whole
-entrypoint. When Stalwart tried to get a certificate the same way, Traefik caught the
-validation requests and returned 404 for tokens it didn't know. Its log says so plainly:
-`Cannot retrieve the ACME challenge for mail.unbeholden.dev`. So Stalwart has to use DNS-01,
-which doesn't need any ports.
+<span id="three-things-that-cost-me-hours">If you're copying this setup</span> with a reverse
+proxy in front of the web side, the first two are worth knowing about before you start. The
+third one is about Dokploy.
 
-It goes the other way too. Stalwart publishes CAA records tied to its own ACME account, which
-quietly stops *Traefik* issuing anything for that domain. I had to loosen the record and tell
+### Stalwart banned my proxy
+
+<span id="1-the-proxy-gets-itself-banned">Stalwart bans IPs on its own</span> and it's good at
+it. Try to brute-force a login or scan its ports and your connections get dropped at the
+socket. But every HTTP request that comes through Traefik arrives from Traefik's internal IP,
+so as far as Stalwart can tell, a single address is responsible for whatever the whole internet
+throws at the web side. Eventually it banned it, and the admin UI, autodiscovery and everything
+else behind the proxy went down together.
+
+The docs warn about exactly this, in a paragraph I only read afterwards.
+
+Deleting the blocked IP entry didn't help in my case, the ban somehow survived it. The only
+thing that worked was moving the proxy to a different internal address. To avoid all that, put
+your Docker subnets on Stalwart's allowed IP list on day one. You're giving up IP bans on the
+HTTP side, but as long as everyone arrives there from one address, they can't work anyway. On
+the mail ports, they still hit the real attackers.
+
+### Two ACME clients on one port 80
+
+<span id="2-two-acme-clients-cant-share-port-80">I didn't have the split certificates</span>
+from above at first. Stalwart was trying the HTTP challenge too, but Traefik owns
+`/.well-known/acme-challenge/` on the whole entrypoint, so it caught Stalwart's validation
+requests and returned a 404 for tokens it knew nothing about. It's in Traefik's log:
+
+```
+Cannot retrieve the ACME challenge for mail.unbeholden.dev
+```
+
+DNS-01 doesn't need any ports, so switching Stalwart to that fixes it.
+
+Then it bites from the other side. Stalwart also publishes CAA records (they say who's allowed
+to issue certificates for a domain) and ties them to its own ACME account, which quietly stops
+Traefik from getting anything for that domain. I had to loosen the record and also tell
 Stalwart to stop republishing it.
 
-### 3. Declare the network in compose
+### Bad Gateway after a Traefik restart
 
-Dokploy attaches Traefik to your app's Docker network on the fly when you add a domain. That
-works until Traefik restarts and the connection drops. Then you get Bad Gateway, a perfectly
-healthy container, and nothing in any log. The fix is one block in the compose file, straight
-from Dokploy's docs, attaching the service to the shared `dokploy-network` explicitly. Any
-Dokploy compose app with a domain needs it.
+<span id="3-declare-the-network-in-compose">When you add a domain to a compose app in
+Dokploy,</span> it attaches Traefik to the app's Docker network on the fly. That works right
+until Traefik restarts and the connection is gone. All you get is a Bad Gateway, while the
+container is healthy and there's nothing in any log.
 
-## Where it ended up
+The fix is to attach the service to the shared `dokploy-network` explicitly in the compose
+file. It's one block and you can take it straight from Dokploy's docs. Any compose app with a
+domain needs it, not just this one.
 
-It scored 10/10 on mail-tester the first time I ran it. SPF, DKIM and DMARC all pass and align.
-I've got as many addresses on as many domains as I like, a catch-all so each service gets its
-own address, server-side filtering, and calendar, contacts and file sync over CalDAV, CardDAV
-and WebDAV, which my clients picked up during autodiscovery without me asking. Running cost: a
-VPS I already had, the domains, and no monthly fees.
+## Would I recommend it
 
-More to the point, the inbox every other account falls back to now runs on a server I control,
-from config I can read, and there's no account manager anywhere who can switch it off.
+<span id="where-it-ended-up">The first run on mail-tester gave me 10/10,</span> with SPF, DKIM
+and DMARC all passing and aligned. There's no monthly fee on top of the VPS and the domains,
+and the inbox that all my other accounts fall back to is now on a server I control, so there's
+nobody who can switch it off because something got flagged.
 
-## Should you?
+You do become the ops team, so backups, updates and whatever breaks while you're up a mountain
+are on you. It's less scary than it sounds, though. Other servers keep retrying for days, so if
+yours is down for a bit, the mail comes late but it isn't lost.
 
-If you've never run a server, no. Start with something that doesn't hurt when it breaks.
-
-If you already run your own infrastructure and keep it patched, and the account-recovery
-argument lands, self-hosted email in 2026 is far more manageable than its reputation.
+<span id="should-you">If you've never run a server, I wouldn't start here,</span> pick
+something that doesn't hurt when it breaks. But if you already run your own stuff, keep it
+patched and the account recovery bit bothers you as well, it's a lot more manageable in 2026
+than people make it sound.

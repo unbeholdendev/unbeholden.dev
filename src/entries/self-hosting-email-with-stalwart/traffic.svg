@@ -1,6 +1,6 @@
 <svg viewBox="0 0 1200 810" role="img" aria-labelledby="st-title st-desc" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="20" fill="none" stroke-width="1.5">
 <title id="st-title">Mail ports skip the proxy, so Stalwart sees real IPs</title>
-<desc id="st-desc">The VPS sits behind the provider firewall, whose four inbound rules let TCP 25, 465, 587 and 993 in from anywhere. Other mail servers deliver inbound mail on port 25, and mail clients submit and read mail on 465, 587 and 993. Those ports go straight from the host to the Stalwart container, so Stalwart sees the real IP of whoever connects, and SPF checks, rate limits and IP bans work. HTTP and HTTPS on 80 and 443 go through Traefik, run by Dokploy, for the admin UI and autodiscovery. Traefik forwards those requests, so Stalwart sees only Traefik's internal IP; a ban on that IP takes the web side down, and the fix is putting the Docker subnets on Stalwart's allowed IP list. Traefik gets web certificates with the HTTP challenge; Stalwart gets its own with DNS-01 through the registrar API. Stalwart relays outbound mail through SMTP2Go as an MTA route, which delivers it to recipients' servers and sees outbound metadata only.</desc>
+<desc id="st-desc">The VPS sits behind the provider firewall, whose inbound rules for mail let TCP 25, 465, 587 and 993 in from anywhere. Other mail servers deliver inbound mail on port 25, and mail clients submit and read mail on 465, 587 and 993. Those ports go straight from the host to the Stalwart container, so Stalwart sees the real IP of whoever connects, and SPF checks, rate limits and IP bans work. HTTP and HTTPS on 80 and 443 go through Traefik, run by Dokploy, for the admin UI and autodiscovery. Traefik forwards those requests, so Stalwart sees only Traefik's internal IP; a ban on that IP takes the web side down, and the fix is putting the Docker subnets on Stalwart's allowed IP list. Traefik gets web certificates with the HTTP challenge; Stalwart gets its own with DNS-01 through the registrar API. Stalwart relays outbound mail through SMTP2Go as an MTA route, which delivers it to recipients' servers and can read mail that isn't end-to-end encrypted.</desc>
 <rect x="320" y="90" width="840" height="540" rx="4" stroke-dasharray="6 6" style="stroke:var(--faint,#675d51)"/>
 <text x="336" y="118" font-size="18" letter-spacing="0.12em" style="fill:var(--faint,#675d51)">PROVIDER FIREWALL · VPS</text>
 <g style="stroke:var(--fg,#1c1915)">
@@ -33,7 +33,7 @@
 <text x="478" y="496">TLS: HTTP challenge</text>
 <text x="838" y="312">SPF, rate limits, IP bans work</text>
 <text x="838" y="502">TLS: DNS-01, registrar API</text>
-<text x="838" y="760">Sees outbound metadata only</text>
+<text x="838" y="760">Can read outgoing mail</text>
 </g>
 <text x="838" y="286" style="fill:var(--amber,#8a5a00)">sees real IPs</text>
 <text x="838" y="452" style="fill:var(--mid,#b0551c)">sees Traefik's IP</text>

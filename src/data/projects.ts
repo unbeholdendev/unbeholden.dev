@@ -20,7 +20,7 @@ export const projects: Project[] = [
 		featured: true,
 		stack: ['TypeScript', 'Bun', 'Hono'],
 		description:
-			'A self-hosted code review bot for Forgejo that runs coding agents inside isolated containers, leaves inline review comments, and keeps merges human-controlled.',
+			'A self-hosted code review bot for Forgejo that runs coding agents inside isolated containers, posts inline review comments and leaves the merging to you.',
 		code: 'https://github.com/unbeholdendev/reviewer',
 	},
 	{
@@ -94,14 +94,14 @@ export const projects: Project[] = [
 		name: 'lnrecc',
 		stack: ['Rust', 'Tokio', 'LND'],
 		description:
-			'Recurring Lightning payments from your LND node, on a cron schedule. Pocket money, a subscription or a regular donation.',
+			'Recurring Lightning payments from your LND node on a cron schedule, for things like pocket money, subscriptions or regular donations.',
 		code: 'https://github.com/unbeholdendev/lnrecc',
 	},
 	{
 		name: 'lofextra',
 		stack: ['TypeScript', 'React', 'Astro', 'SQLite'],
 		description:
-			'The predecessor to Groat: a local-first expense tracker. Data stays on your device in SQLite and syncs encrypted between devices, with a 12-word phrase in place of an account.',
+			'The predecessor to Groat: a local-first expense tracker. Data stays on your device in SQLite and syncs encrypted between devices, with a 12-word phrase instead of an account.',
 		link: 'https://lofextra.unbeholden.dev',
 		code: 'https://github.com/unbeholdendev/lofextra',
 	},

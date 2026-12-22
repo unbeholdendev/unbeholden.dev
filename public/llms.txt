@@ -4,13 +4,13 @@
 
 ## Profile
 
-- [About](https://unbeholden.dev/about): Who I am and how I run this site.
-- [CV](https://unbeholden.dev/cv): Professional experience in HTML.
-- [CV PDF](https://unbeholden.dev/cv.pdf): The current two-page CV.
-- [Contact](https://unbeholden.dev/contact): Work enquiries and other ways to reach me.
+- [About](https://unbeholden.dev/about): Who I am, what this site runs on and what else I self-host.
+- [CV](https://unbeholden.dev/cv): My work history as a web page.
+- [CV PDF](https://unbeholden.dev/cv.pdf): My current CV, two pages.
+- [Contact](https://unbeholden.dev/contact): How to reach me about work or anything else.
 
 ## Writing and software
 
 - [Blog](https://unbeholden.dev/blog): All published entries.
 - [Full-text Atom feed](https://unbeholden.dev/feed.xml): Every entry's article, with publication and update dates.
-- [Work](https://unbeholden.dev/work): Software I've made, with source links where public and recent public activity.
+- [Work](https://unbeholden.dev/work): Software I've built, with source links where public, plus my recent public activity.

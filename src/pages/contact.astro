@@ -21,20 +21,20 @@ if (state === 'limited') Astro.response.status = 429;
 const copy = {
 	form: {
 		heading: 'Get in touch.',
-		lede: "A question about an entry, a correction, something you built, or a role you're hiring for. It comes straight to my phone, through a server I run.",
+		lede: "You can ask about an entry, point out a mistake, show me something you've built or tell me about a role you're hiring for. Your message goes through a server I run and straight to my phone.",
 	},
 	failed: {
 		heading: "That didn't go through.",
-		lede: "It didn't arrive. Your message is still below, so try again, or send an email instead.",
+		lede: "Your message didn't reach my phone. It's still below, so you can try again or send me an email instead.",
 	},
 	limited: {
 		heading: 'Too many messages right now.',
-		lede: 'The form takes three messages an hour from each sender, and ten in all. This hour is full. Try again later, or send an email instead.',
+		lede: 'The form takes three messages an hour from each sender and ten in total, and one of those limits has been reached. Try again later or send me an email instead.',
 	},
 };
 ---
 
-<Layout title="Contact" description="Write to me.">
+<Layout title="Contact" description="Send me a message or book a half-hour call.">
 	{
 		state === 'sent' ? (
 			<Fragment>
@@ -42,7 +42,7 @@ const copy = {
 					Got it.
 				</h1>
 				<p class="lede mt-6">
-					It's on my phone. If you left a way to reach you, I'll reply there.
+					Your message is on my phone. If you've left me a way to reach you, I'll reply there.
 				</p>
 				<p class="mt-8">
 					<a href="/" class="chip">Back to the front page</a>
@@ -57,7 +57,7 @@ const copy = {
 					{copy[state].lede}
 				</p>
 				<p class="text-dim text-lede max-w-lede mt-4">
-					Rather talk? <Link href="https://cal.unbeholden.dev/u/jakub/lets-chat" class="link">Book a half-hour call</Link>.
+					If you'd rather talk, you can <Link href="https://cal.unbeholden.dev/u/jakub/lets-chat" class="link">book a half-hour call</Link>.
 				</p>
 				<form method="post" action="/contact" class="callout mt-section flex max-w-[720px] flex-col gap-8 p-5 sm:p-8">
 					<label class="flex flex-col gap-2">

@@ -8,47 +8,47 @@ poster:
   alt: An open hard drive in the dark, its platter, spindle and read arm lit in silver with flecks of orange.
 ---
 
-At home, everything ends up on the TrueNAS box, including the photos and the backups of the apps
-on the [cluster](/blog/getting-my-homelab-into-git). It covers a failed disk or a file I deleted by
-mistake. It doesn't cover a fire or a burglary, because it's all in one house.
+I've got a TrueNAS box at home where pretty much everything ends up, including our photos and
+backups of the apps running on my [cluster](/blog/getting-my-homelab-into-git). I can get my
+files back locally if a disk dies or I delete something by mistake. If someone steals the NAS
+though, they've taken the backups with them. I'd lose them just the same if the house burnt
+down.
 
-So the data I couldn't replace, each family member's personal folder, needs a copy somewhere else.
-I wanted that copy to cost almost nothing, and I wanted whoever stores it to be unable to read it.
-I'm fine with a slow and expensive restore, because I'll only need it when everything at home is
-gone.
+I back up our personal folders off-site (one per family member), since that's the stuff I
+couldn't replace. Between us we've got about 600 GB there and I'm paying AWS around $0.60 a
+month to store it.
 
-## Deep Archive
+## Encrypting the backup
 
-The copy goes to [Amazon S3](https://aws.amazon.com/s3/), in the Glacier Deep Archive storage
-class. It's the cheapest storage AWS sells, because it's meant for data you write once and hope
-never to read. In Stockholm it's $0.00099 per GB a month, about a dollar a terabyte. I pay around
-$0.60 a month, so roughly 600 GB.
+<span id="encrypted-before-it-leaves">I don't want whoever stores the backup to be able to go
+through our files.</span> Cloud Sync in TrueNAS encrypts the files locally before uploading
+them. It does that whichever provider I use, so I could choose on price.
 
-The catch is getting it back. You can't download an object straight away. You ask S3 to restore it
-first, which takes up to 12 hours, or up to 48 hours for the cheaper bulk restore. Then you pay for
-the restore and for the download. S3 also bills each object for at least 180 days, even if you
-delete it sooner.
+## Why I chose Deep Archive
 
-## Encrypted before it leaves
+<span id="against-other-providers">[Backblaze B2](https://www.backblaze.com/cloud-storage) is a
+popular choice for off-site backups.</span> They charge $6.95 per TB a month, which in my case
+would be about $4.20. As with most backup services, you pay more for storage but you can get
+your data back for free. B2 lets you download up to 3 times what you store for free, so I could
+download the whole 600 GB straight away at no extra cost.
 
-A Cloud Sync task in TrueNAS uploads the folders, set to the Deep Archive storage class. TrueNAS
-encrypts the files before they leave the NAS, so AWS only ever stores ciphertext. Anyone who gets
-into the bucket, AWS included, sees nothing they can read.
+<span id="deep-archive">I've configured the Cloud Sync task to upload the files to [Amazon
+S3](https://aws.amazon.com/s3/) and set the storage class to Glacier Deep Archive.</span> AWS
+only sees encrypted files, as would anyone who got into my bucket.
 
-That part doesn't depend on AWS. Cloud Sync encrypts the same way for any provider, so the choice
-of provider comes down to price.
+It's the cheapest storage AWS offers and it's meant for data you're hardly ever going to access.
+In Stockholm it's $0.00099 per GB a month so roughly a dollar per TB. You pay for at least 180
+days of storage per object even if you delete it earlier.
 
-## Against other providers
+## What it costs to get everything back
 
-Most storage aimed at backups costs more to keep but nothing to get back. Take
-[Backblaze B2](https://www.backblaze.com/cloud-storage), a common choice for off-site backups.
-It's $6.95 per TB a month, downloads are free up to three times what you store, and nothing waits
-for a restore. For 600 GB, that's about $4.20 a month against $0.60.
+Before I can download anything I have to ask S3 to restore it. This takes up to 12 hours or up
+to 48 hours if I opt for the cheaper bulk restore.
 
-A full restore from Deep Archive costs more. The bulk restore of 600 GB is $1.80. AWS doesn't
-charge for the first 100 GB a month that leave it, and charges $0.09 per GB after that, so the
-download is $45. That makes about $47, or $57 with the 12-hour restore. From B2 it would be free.
+The bulk restore itself would only cost me $1.80 for the whole 600 GB. It's getting the data out
+of AWS that's expensive. The first 100 GB a month is free and then it's $0.09 per GB so I'd pay
+$45 for the remaining 500 GB. That's about $47 in total, or $57 if I opt for the faster restore.
 
-B2 costs about $43 a year more, close to the price of one full restore from Deep Archive. If I
-expected to restore more than once a year, B2 would come out cheaper. I expect never to restore, so
-Deep Archive wins.
+I'm saving about $43 a year on storage, so even one full restore a year would make B2 cheaper. I
+don't expect to ever need the off-site copy though. If I've lost everything at home, I'm happy
+to pay $47 and wait up to a couple of days before I can start downloading the files.

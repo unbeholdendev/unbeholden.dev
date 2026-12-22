@@ -9,41 +9,41 @@ poster:
   alt: "Foray.day: The internet is still full of wonderful things."
 ---
 
-Somewhere in my browser bookmarks there's a bike route from Arctic Norway to Portugal.
-It's called the [European Divide Trail](https://europeandividetrail.com/). Andy Cox put it
-together mostly out of dirt roads and tracks you could ride for months on end.
+I went through my browser bookmarks and YouTube subscriptions looking for the first
+things to put on [Foray](https://foray.day). I had plenty along the lines of
+[IT Tools](https://it-tools.tech/). I wanted to spread the technical stuff out a
+bit and soon ran short of things to put in between.
 
-It's over 7,500 km long. The figure I'd draw your attention to in
-[the route details](https://europeandividetrail.com/details/) is 255 km. That's the
-longest stretch without a grocery shop. It's in Finland.
+That's how I came across the
+[European Divide Trail](https://europeandividetrail.com/) again. Andy Cox put
+together a bike route of over 7,500 km from Arctic Norway to Portugal, mostly on dirt
+roads and tracks. You could spend months riding it.
 
-Say you ride 80 km a day. You leave the shop on Monday morning and by Wednesday evening
-you still haven't got to the next one. What would you buy on Monday? How much room have
-you got left on the bike once you've packed the tent and the sleeping bag?
+In Finland there's a stretch of 255 km without a grocery shop, the longest on the
+[route](https://europeandividetrail.com/details/). Say you leave the shop on Monday
+morning and ride 80 km a day. By Wednesday evening you've still got 15 km to go
+to the next shop.
+
+What would you buy on Monday? Bear in mind you've already got a tent and a sleeping
+bag on the bike.
 
 You can get quite far into planning a bike trip before you've even decided to go on one.
 
-I came across the trail again while going through my browser bookmarks and YouTube
-subscriptions looking for the first things to put on [Foray](https://foray.day). Another
-bookmark was [IT Tools](https://it-tools.tech/). I had a lot more along the lines of IT Tools
-than the European Divide Trail.
+I'd quite like to go through Andy Cox's bookmarks, if only to see which maps he uses
+to work out whether a dirt road in Sweden comes out the other side of the forest.
 
-I wanted to spread the technical stuff out a bit. What was I going to put in between?
+Mind you, I'm already interested in cycling. I'd like to have a look through the
+bookmarks of someone who does something completely different for a living and spends
+their weekends doing things I've never tried. I haven't a clue what their equivalent
+of the European Divide Trail would be.
 
-I'd quite like to go through Andy Cox's bookmarks. What maps does he use? How do you
-work out whether a dirt road in Sweden comes out the other side of the forest?
+The internet is still full of wonderful things. I'm putting Foray together to find
+more of the ones I wouldn't know to look for and share them with you.
 
-But then I'm already interested in cycling. I'd like to have a look through the bookmarks
-of someone who does something completely different for a living and spends their weekends
-doing things I've never tried. What's their equivalent of the European Divide Trail?
-
-That's the idea behind Foray. The internet is still full of wonderful things. I'd like to
-find more of the ones I wouldn't know to look for, and share them with you.
-
-I'm putting together a short daily edition, the same one for everyone. There's room for
-one website, one app, one YouTube channel and something to read, sometimes a book. I'll
-leave a spot empty if I haven't found anything for it. The first edition comes out on
-28 December 2026.
+The first edition of Foray comes out on 28 December 2026. Everyone gets the same
+short edition each day. There's room for one website, one app, one YouTube channel
+and something to read, sometimes a book. If I haven't found anything for one of
+those spots, I'll leave it empty.
 
 If you spend a minute on Foray and the next hour working out what to buy in a Finnish
 grocery shop, it's done its job.

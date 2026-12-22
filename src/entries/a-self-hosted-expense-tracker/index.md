@@ -8,68 +8,46 @@ poster:
   alt: Groat's landing page. "Add an expense in one line." sits beside a card showing £1,284.60 spent this month and "ramen 24.50 #friends" typed into the add bar.
 ---
 
-I've released [Groat](https://groat.unbeholden.dev), an expense tracker you run
-yourself. You type "ramen 24.50 #friends" and it's saved, with the category filled in from what
-you wrote before. Groat runs in one Docker container and stores the ledger in SQLite. You can use it
-on your own or share it with your household.
+I've just released [Groat](https://groat.unbeholden.dev), an expense tracker you run on your own server. It's actually the second one I've built and the first one was a lot more private.
 
-## What it does
+<span id="where-it-came-from">That was [Lofextra](https://lofextra.unbeholden.dev).</span> I
+started it in March 2024 because I wanted to track what we spend as a family without handing it
+all over to some company. I'd tried Actual and Firefly III, but both felt like more than I
+needed.
 
-You add most expenses in the add bar, as a note, an amount and some tags. Beyond that, it has:
+So I built my own and went local-first with it. Everything was on your device in SQLite running in the browser, and the server only passed encrypted changes between devices, it couldn't read any of them. There wasn't even an account, just a 12-word phrase (as with a Bitcoin wallet) that you'd type on another device to get your data across.
 
-- every currency [Frankfurter](https://frankfurter.dev) quotes, plus Bitcoin in BTC or sats, with
-  rates fetched for you and totals in your base currency
-- recurring expenses, every N days, weeks, months or years, optionally confirmed each time
-- categories two levels deep, free-form tags, filters and CSV export
-- stats for any period against the one before, with a breakdown you can open category by category
-- members with their own sign-in sharing one ledger
-- a token for posting a line from an iOS Shortcut or Tasker
+## Writing my own sync
 
-It works offline too. Install it to your phone's home screen, and expenses you add without a
-connection queue up and sync when you're back.
+I didn't use any local-first library, so I had to write the sync myself, which is a lot of work. At least it's now a library of its own, [lofik](https://github.com/pycanis/lofik).
 
-## A little AI
-
-AI is optional, and everything above works without it. An admin turns it on once for everyone,
-with any API that speaks OpenAI's format or a ChatGPT plan. It's useful here because it can see
-your spending:
-
-- photograph a receipt and get an expense to check before it's saved
-- dictate "taxi home 14.80" into the add bar (requires an API key for a speech-to-text model)
-- start the add bar with a question mark and ask how much went on eating out this year
-- once a week it looks over the ledger and, if something stands out, leaves an unread chat: a
-  price that crept up, a category well above usual, a recurring expense that changed
-- ask it in the chat to add, change or delete expenses, categories, tags and recurring expenses
-
-What it reads goes to the provider you chose, so pick one you'd trust with your spending, or run
-a model yourself.
-
-## Where it came from
-
-Groat isn't my first expense tracker. In March 2024 I started
-[Lofextra](https://lofextra.unbeholden.dev), a local-first one. I wanted to track my family's
-spending without handing it to a company, and the self-hosted options I tried, Actual and Firefly
-III, felt like more than I needed.
-
-Lofextra kept everything on your device, in SQLite running in the browser. It worked offline as
-an installed web app, and a server passed encrypted changes between devices without being able
-to read them. Conflicts went to the last write. There was no account. You got a 12-word phrase,
-as with a Bitcoin wallet, and typing it on another device brought your data across.
-
-I built it without a library for local-first apps, so I wrote the sync myself and later pulled
-it out into its own library, [lofik](https://github.com/pycanis/lofik). My browser queries had little type safety. Exchange rates, Bitcoin
-included, and recurring expenses were there too, but local-first made them far harder to build
-than they would be on a server.
+It also made the simple stuff hard. Take a recurring expense. Normally the server just adds it
+on the right day, but mine couldn't read anything, so the app had to do it on your device.
+Whenever you opened it, it had to wait for the changes from your other devices first and then
+go month by month to see what was missing. And if the expense was in another currency, it also
+had to get the exchange rate for that day. I did get it all working in the end, it just took
+far more effort than it should for an expense tracker.
 
 ## Starting again
 
-In October 2026 I started Groat. I put the ledger on the server so it could fetch exchange rates
-and create recurring expenses. It can also record an expense sent from a phone shortcut.
+In October I started again and moved the ledger to the server. It fetches the rates and creates
+the recurring expenses, and you can also send it an expense from an iOS Shortcut.
 
-You still control the hardware, but the server can now read the ledger. That gives up Lofextra's
-end-to-end encryption. If you turn on AI, the server can send spending data to your provider.
+The downside is that the server can now read all of it, so the end-to-end encryption I'd built
+is gone. At least it's still your own hardware, but it's a real step back in privacy.
+
+<span id="what-it-does">Adding an expense takes one line.</span> You type `ramen 24.50
+#friends` and the category gets filled in based on what you wrote before.
+
+<span id="a-little-ai">There's also some optional AI, which is useful here because it can see
+your spending.</span> You can ask it how much you've spent on eating out this year, or take a
+photo of a receipt and check the expense before it's saved. It does mean your spending data
+goes to whichever provider you pick, so pick one you'd trust with it or run a model yourself.
+Or leave it off, everything else works without it.
 
 ## Running it
+
+It's one Docker container:
 
 ```sh
 docker run -d --name groat --restart unless-stopped \
@@ -78,9 +56,10 @@ docker run -d --name groat --restart unless-stopped \
   ghcr.io/unbeholdendev/groat:latest
 ```
 
-Open `http://localhost:3000` and create the first account, which becomes the admin. For a phone,
-put HTTPS in front of it. The microphone and offline mode need it. The
-[README](https://github.com/unbeholdendev/groat#run) covers backups, the AI settings and the rest.
+Open `http://localhost:3000` and create your account before anyone else can get to it, because
+the first account becomes the admin. If you want it on your phone, you'll need to put HTTPS in
+front of it, otherwise the microphone (for dictating expenses) and offline mode won't work.
 
-It's free and open source under Apache 2.0, with the
-[source on GitHub](https://github.com/unbeholdendev/groat).
+Backups and the AI settings are covered in the
+[README](https://github.com/unbeholdendev/groat#run). It's free and open source, and the code
+is [on GitHub](https://github.com/unbeholdendev/groat).

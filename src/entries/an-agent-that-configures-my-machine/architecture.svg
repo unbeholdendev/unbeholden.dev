@@ -34,7 +34,7 @@
 <text x="500" y="342">dev container · agent</text>
 <text x="500" y="427">dev container · agent</text>
 </g>
-<text x="466" y="482" font-family="'Nunito Sans',sans-serif" font-size="20" style="fill:var(--dim,#4a4238)">The only place an agent runs</text>
+<text x="466" y="482" font-family="'Nunito Sans',sans-serif" style="fill:var(--dim,#4a4238)">The only place an agent runs</text>
 <rect x="905" y="200" width="210" height="230" rx="4" style="stroke:var(--fg,#1c1915)"/>
 <text x="925" y="244" font-family="Rubik,sans-serif" font-size="30" font-weight="600" style="fill:var(--fg,#1c1915)">Forgejo</text>
 <text x="925" y="270" font-size="18" style="fill:var(--faint,#675d51)">agent user</text>

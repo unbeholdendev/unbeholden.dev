@@ -2,8 +2,7 @@ const url = process.env.NTFY_URL;
 const topic = process.env.NTFY_TOPIC;
 const token = process.env.NTFY_TOKEN;
 
-// ntfy takes an access token as a bearer, and a username and password as Basic. A value that
-// already names its scheme is sent exactly as it is written; a bare one is an access token.
+// ntfy takes an access token as Bearer, and a username and password as Basic.
 const credential = token && (/^(Basic|Bearer) /i.test(token) ? token : `Bearer ${token}`);
 
 interface Push {
@@ -26,8 +25,10 @@ export async function push(body: Push) {
 			body: JSON.stringify({ topic, ...body }),
 			signal: AbortSignal.timeout(3000),
 		});
+		if (!sent.ok) console.error('ntfy:', sent.status);
 		return sent.ok;
-	} catch {
+	} catch (error) {
+		console.error('ntfy:', String(error));
 		return false;
 	}
 }

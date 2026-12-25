@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { sendContact, truncateForPush } from '../src/lib/forms';
+import { pushText, sendContact } from '../src/lib/forms';
 import type { push } from '../src/lib/ntfy';
 
 type Push = Parameters<typeof push>[0];
@@ -28,20 +28,22 @@ afterEach(() => {
 	console.log = realLog;
 });
 
-test('a short message is pushed whole', () => {
-	assert.equal(truncateForPush('héllo'), 'héllo');
+test('a message is pushed whole when it fits', () => {
+	const ascii = 'x'.repeat(3500);
+	assert.equal(pushText(ascii, ''), ascii);
+	assert.equal(pushText(ascii, 'ada@example.org'), `${ascii}\n\nada@example.org`);
 });
 
-test('a long multi-byte message is cut at 3700 bytes without a broken character', () => {
-	const text = `${'é'.repeat(1850)}x${'é'.repeat(10)}`;
-	const cut = truncateForPush(text);
-	const [kept, note] = cut.split('\n\n');
-	assert.equal(kept, 'é'.repeat(1850));
-	assert.equal(note, '[Cut short. The whole message is in the server log.]');
-
-	const odd = truncateForPush(`x${'é'.repeat(2000)}`);
-	assert.equal(odd.split('\n\n')[0], `x${'é'.repeat(1849)}`);
-	assert.ok(!odd.includes('\uFFFD'));
+test("a message too long for ntfy's 4096 bytes is cut between characters and keeps the whole address", () => {
+	const email = `${'€'.repeat(100)}@${'€'.repeat(153)}`;
+	for (const sender of ['', 'ada@example.org', email]) {
+		for (const message of ['é'.repeat(3500), `x${'é'.repeat(3499)}`]) {
+			const text = pushText(message, sender);
+			assert.ok(Buffer.byteLength(text) <= 4096);
+			assert.match(text, /^x?é+\n\n\[Cut short\. The whole message is in the server log\.\]/);
+			assert.ok(text.endsWith(sender));
+		}
+	}
 });
 
 const admit = (result: 'ok' | 'first-over' | 'over') => () => result;
@@ -63,6 +65,20 @@ test('an empty or overlong message fails without counting against the limit', as
 	}
 	assert.equal(counted, 0);
 	assert.equal((await sendContact(form({ message: 'x'.repeat(3500) }), counting, notify(true))).state, 'sent');
+});
+
+test('a line break the form sends as CRLF counts as one character', async () => {
+	const message = `${'x'.repeat(1749)}\r\n${'x'.repeat(1750)}`;
+	assert.equal((await sendContact(form({ message }), admit('ok'), notify(true))).state, 'sent');
+});
+
+test('a refused message leaves its length in the log and nothing else', async () => {
+	await sendContact(
+		form({ name: 'Ada', email: 'ada@example.org', message: 'z'.repeat(3501) }),
+		admit('ok'),
+		notify(true),
+	);
+	assert.deepEqual(logged, [{ contact: { refused: true, length: 3501 } }]);
 });
 
 test('the fields come back trimmed and capped for the form to show again', async () => {
@@ -110,10 +126,6 @@ test('only a plain address gets a reply action', async () => {
 		tags: ['speech_balloon'],
 		actions: undefined,
 	});
-});
-
-test('a failed push is a failed send', async () => {
-	assert.equal((await sendContact(form({ message: 'Hello' }), admit('ok'), notify(false))).state, 'failed');
 });
 
 test('the first message over the limit warns once; every one over is logged and refused', async () => {

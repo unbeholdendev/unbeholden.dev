@@ -3,8 +3,7 @@
 A site arguing that you should be able to leave what you depend on cannot hand its readers
 to Google before the first paragraph renders, so pages make no third-party network requests
 on load: typefaces are self-hosted as subsetted woff2 rather than linked from Google Fonts,
-and a film is represented by its self-hosted poster with the YouTube iframe injected only on
-click. Analytics is self-hosted, cookieless, and served from this origin: the tracker and
+and a video is represented by its self-hosted poster, which links to it on YouTube. Analytics is self-hosted, cookieless, and served from this origin: the tracker and
 its collect endpoint are proxied under `/u/`, so the browser never learns that Umami runs
 anywhere else. A subdomain would have satisfied the letter of this and not the spirit,
 since `stats.unbeholden.dev` is still a second origin and a second DNS lookup.
@@ -18,8 +17,7 @@ A raw `youtube.com/embed` iframe was rejected because it pulls 600KB–1.3MB of 
 JavaScript and sets identifiers whether or not the reader ever presses play, which on a
 UK/EU-facing site turns into a consent obligation and a cookie banner.
 `youtube-nocookie.com` was rejected as a solution on its own: it defers some storage but
-still makes the request and still discloses IP and referrer. It remains the origin the
-iframe loads *from* once a reader clicks.
+still makes the request and still discloses IP and referrer.
 
 Self-hosting video was rejected: encoding and bandwidth cost real money and it forfeits the
 only thing YouTube is good for, which is being where an audience already is.
@@ -27,13 +25,13 @@ only thing YouTube is good for, which is being where an audience already is.
 ## Consequences
 
 Poster images are downloaded and committed rather than hotlinked from `i.ytimg.com`, and a
-film's duration is typed into frontmatter by hand, so the build has no dependency on a
+video's duration is typed into frontmatter by hand, so the build has no dependency on a
 Google API. Anything that would add a runtime dependency (an embedded comment system, share
 buttons, a hosted analytics script, a webfont CDN) is out of scope by default and needs this
 ADR revisited rather than a pull request.
 
 The proxy is the one thing on the site that must run rather than be served, so the build now
-emits a Node server and every page is prerendered into it. Two variables configure it, and
+emits a Node server and every page is prerendered into it. (No longer: see ADR-0004.) Two variables configure it, and
 they are read at different times. `UMAMI_WEBSITE_ID` is public and rendered into the page, so
 the builder holds it and it is frozen into every prerendered file. `UMAMI_URL`, the origin to
 forward to, written without a trailing slash, is read from `process.env` by the proxy while it
@@ -42,10 +40,7 @@ the bundle and carry into the image. Leave the ID unset and no script tag is emi
 URL unset and the tag is emitted and `/u/` answers 404, which the network tab shows.
 
 This moves the deployment target. `dist/` is no longer a web root: the static files are in
-`dist/client/` and the site is started with `bun run dist/server/entry.mjs`. The site is reached
-through Pangolin, so the box publishes no port of its own and the Newt tunnel is the only
-route in; bind the server to whatever address Newt can reach rather than to loopback by
-reflex, since the two differ when Newt runs in a container.
+`dist/client/` and the site is started with `bun run dist/server/entry.mjs`.
 
 The reader's address is what lets Umami hash a session per reader and place a visit on a map,
 instead of reading the whole site as one visitor in the country of the box. A browser posting
@@ -57,11 +52,10 @@ survives at all: Umami takes the country from a provider header such as `cf-ipco
 consults its own database, and the proxy in front of Umami writes that header from whoever opened
 the connection too. So the address is written into the collect payload as `payload.ip`, which
 Umami reads ahead of every header and which also turns the provider country headers off, leaving
-the database to place the visit. The value is the first entry of the inbound `X-Forwarded-For`,
-and it overwrites any `ip` a reader put in the payload. The address is therefore only as honest
-as Pangolin's Traefik, which drops an inbound `X-Forwarded-For` and writes its own from the
-connecting address. Setting `forwardedHeaders.trustedIPs` on the entrypoint wide enough to
-trust readers would let one choose their own session and country.
+the database to place the visit. The value is the last entry of the inbound `X-Forwarded-For`,
+the address Traefik saw connect, and it overwrites any `ip` a reader put in the payload. Any
+earlier entry may be whatever the client sent. Put another proxy in front of Traefik and the last
+entry becomes that proxy.
 
 The request carries three headers onward and no more. Everything Umami records comes from the
 payload except the device, which it reads from `User-Agent`; `Content-Type` and `X-Umami-Cache`

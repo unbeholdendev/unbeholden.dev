@@ -114,7 +114,7 @@ container fewer.
 <span
 id="unbeholden-lnurl-next">[unbeholden-lnurl](https://github.com/unbeholdendev/unbeholden-lnurl)
 is still on Aden.</span> That's the small server that lets you send sats to
-hello@unbeholden.dev. As far as I can tell, the only way to get an address like that on
+`hello@unbeholden.dev`. As far as I can tell, the only way to get an address like that on
 bitcoinix with your own node is to run BTCPay Server, which brings Postgres and NBXplorer with
 it. That's quite a lot for one endpoint.
 

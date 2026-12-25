@@ -10,8 +10,7 @@ import { defineConfig } from 'astro/config';
 // Colours are CSS custom properties, not hex, so one build serves both modes.
 const shikiTheme = {
 	name: 'unbeholden',
-	type: /** @type {const} */ ('dark'),
-	colors: { 'editor.background': 'transparent', 'editor.foreground': 'var(--dim)' },
+	colors: { 'editor.background': 'var(--bg2)', 'editor.foreground': 'var(--fg)' },
 	settings: [
 		{
 			scope: ['comment', 'punctuation.definition.comment'],
@@ -37,7 +36,7 @@ const linksInNewTab = {
 export default defineConfig({
 	site: 'https://unbeholden.dev',
 	trailingSlash: 'never',
-	adapter: node({ mode: 'standalone' }),
+	adapter: node({ mode: 'standalone', bodySizeLimit: 64 * 1024 }),
 	redirects: { '/built': '/work' },
 	// MDX so an entry can import its diagram. Astro inlines an imported SVG, and
 	// only an inlined one reads the page's colour mode.

@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -7,40 +7,21 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": [
-			"**",
-			"!**/*.astro",
-			"!**/*.md",
-			"!**/*.mdx",
-			"!**/*.svg",
-			"!!public",
-			"!bun.lock",
-			"!.claude",
-			"!.impeccable"
-		]
+		"includes": ["**", "!**/*.astro", "!**/*.md", "!**/*.svg", "!!public", "!.claude", "!.impeccable"]
 	},
 	"formatter": {
-		"enabled": true,
-		"indentStyle": "tab",
 		"lineWidth": 120
 	},
 	"linter": {
-		"enabled": true,
 		"rules": {
-			"preset": "recommended",
 			"suspicious": {
 				"noAssignInExpressions": "off"
-			},
-			"complexity": {
-				"noImportantStyles": "off"
 			}
 		}
 	},
 	"javascript": {
 		"formatter": {
-			"quoteStyle": "single",
-			"semicolons": "always",
-			"trailingCommas": "all"
+			"quoteStyle": "single"
 		}
 	},
 	"css": {
@@ -49,14 +30,6 @@
 		},
 		"formatter": {
 			"quoteStyle": "single"
-		}
-	},
-	"assist": {
-		"enabled": true,
-		"actions": {
-			"source": {
-				"organizeImports": "on"
-			}
 		}
 	}
 }

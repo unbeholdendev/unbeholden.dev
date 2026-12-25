@@ -23,7 +23,6 @@
 
 	.chip:hover {
 		background: color-mix(in srgb, var(--mid) 14%, var(--panel));
-		color: var(--fg);
 	}
 
 	.chip:active {
@@ -37,11 +36,6 @@
 
 	.chip[type='submit']:hover {
 		background: color-mix(in srgb, var(--mid) 85%, var(--key));
-	}
-
-	.chip:disabled {
-		cursor: progress;
-		opacity: 0.7;
 	}
 
 	.chip[aria-current] {

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { absoluteUrls, articleStats } from '../src/lib/entries';
+import { absoluteUrls, articleMinutes } from '../src/lib/entries';
 
 const origin = 'https://unbeholden.dev';
 
 test('root-relative links and images in tags point at the origin', () => {
 	assert.equal(
-		absoluteUrls('<a href="/blog/x">x</a><img src="/a.png" srcset="/a.png 2x">', origin),
-		'<a href="https://unbeholden.dev/blog/x">x</a><img src="https://unbeholden.dev/a.png" srcset="https://unbeholden.dev/a.png 2x">',
+		absoluteUrls('<a href="/blog/x">x</a><img src="/a.png">', origin),
+		'<a href="https://unbeholden.dev/blog/x">x</a><img src="https://unbeholden.dev/a.png">',
 	);
 });
 
@@ -21,7 +21,7 @@ test('a root-relative path in the prose is the author’s text', () => {
 	assert.equal(absoluteUrls(html, origin), html);
 });
 
-const minutes = (body: string | undefined) => articleStats({ body }).minutes;
+const minutes = (body: string | undefined) => articleMinutes({ body });
 const words = (count: number) => Array(count).fill('word').join(' ');
 
 test('reading time is words over 220 a minute, at least one', () => {

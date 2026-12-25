@@ -1,9 +1,14 @@
 import { writeFile } from 'node:fs/promises';
 
 for (const link of process.argv.slice(2)) {
-	const html = await (await fetch(link)).text();
+	const page = await fetch(link);
+	if (!page.ok) {
+		console.error(`${link}: answered ${page.status}`);
+		continue;
+	}
+	const html = await page.text();
 	const tag = html.match(/<meta[^>]*og:image["'][^>]*>/)?.[0];
-	const src = tag?.match(/content=["']([^"']+)/)?.[1];
+	const src = tag?.match(/content=["']([^"']+)/)?.[1].replaceAll('&amp;', '&');
 	if (!src) {
 		console.error(`${link}: no og:image`);
 		continue;

@@ -5,6 +5,4 @@ const lately = (await getActivity())?.lately ?? [];
 const list = new Intl.ListFormat('en-GB').format(lately);
 ---
 
-<p class="meta mt-6 min-h-[2lh] sm:min-h-[1lh] text-pretty">
-	{lately.length > 0 && <>Lately: {list}. <a href="/work" class="link">See the work</a></>}
-</p>
+{lately.length > 0 && <>Lately: {list}. <a href="/work" class="link">See the work</a></>}

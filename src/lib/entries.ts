@@ -6,6 +6,7 @@ export const day = new Intl.DateTimeFormat('en-GB', {
 	day: 'numeric',
 	month: 'long',
 	year: 'numeric',
+	timeZone: 'UTC',
 }).format;
 
 export const readTime = (minutes: number) => `${minutes} minute${minutes === 1 ? '' : 's'}`;
@@ -25,19 +26,17 @@ export async function entryPaths() {
 	}));
 }
 
-export function articleStats(entry: Pick<CollectionEntry<'entries'>, 'body'>) {
+export function articleMinutes(entry: Pick<CollectionEntry<'entries'>, 'body'>) {
 	const prose = (entry.body ?? '')
 		.replace(/```[\s\S]*?```/g, '')
 		.replace(/^import .*$/gm, '')
 		.replace(/<[^>]*>/g, ' ')
-		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-		.replace(/^\s*(#{1,6}|[-*+]|>|\d+\.)\s+/gm, '')
-		.replace(/[`*_~]/g, '');
+		.replace(/^\s*(#{1,6}|[-*+]|>|\d+\.)\s+/gm, '');
 	const words = prose.split(/\s+/).filter(Boolean).length;
-	return { minutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)) };
+	return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 }
 
 // Only inside a tag: a root-relative path in the prose itself, such as one quoted in a
 // code sample, is the author's text and stays as written.
 export const absoluteUrls = (html: string, origin: string) =>
-	html.replace(/<[a-z][^>]*>/gi, (tag) => tag.replace(/(href|src|srcset)="\/(?!\/)/g, `$1="${origin}/`));
+	html.replace(/<[a-z][^>]*>/gi, (tag) => tag.replace(/(href|src)="\/(?!\/)/g, `$1="${origin}/`));

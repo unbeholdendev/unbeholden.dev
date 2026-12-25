@@ -67,8 +67,6 @@ test('only allowlisted headers go upstream and come back', async () => {
 		[
 			['cache-control', 'max-age=60'],
 			['content-type', 'text/javascript'],
-			['etag', '"1"'],
-			['last-modified', 'Wed, 11 Nov 2026 00:00:00 GMT'],
 		],
 	);
 	assert.equal(await response.text(), 'js');
@@ -100,6 +98,14 @@ test('a body without a payload, or not JSON, passes through as sent', async () =
 		sent.map((call) => call.init.body),
 		['{"type":"identify"}', 'not json'],
 	);
+});
+
+test('a body that cannot be read, such as one over the size limit, is a 413', async () => {
+	upstream(new Response(null, { status: 204 }));
+	const body = new ReadableStream({ start: (stream) => stream.error(new Error('Body size limit exceeded')) });
+	const request = new Request('https://unbeholden.dev/u/api/send', { method: 'POST', body });
+	assert.equal((await call(POST, 'api/send', request)).status, 413);
+	assert.equal(sent.length, 0);
 });
 
 test('an unreachable upstream is a 502', async () => {

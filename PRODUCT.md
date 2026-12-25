@@ -18,7 +18,7 @@ Success is reputation. Readers should be able to check the site's dependency bud
 
 ## Positioning
 
-The site practises what it argues, and the claim is checkable: a reader can open devtools and see no request leave this origin (ADR-0001). It is served from a rented VPS; the rest runs on Jakub's own hardware. A blog on a hosted platform could not say this truthfully.
+The site practises what it argues, and the claim is checkable: a reader can open devtools and see no request leave this origin (ADR-0001). It is served from a rented VPS, as is mail; most of the rest runs on Jakub's own hardware. A blog on a hosted platform could not say this truthfully.
 
 ## Operating Context
 
@@ -26,11 +26,11 @@ Read on desktop and phone, often from a link in a feed, chat or search. Entries 
 
 ## Capabilities and Constraints
 
-- Vocabulary is fixed in `CONTEXT.md`: entry, article, video, poster, topic, blog, Work, activity, masthead, statement, dependency budget. Use those words.
+- Vocabulary is fixed in `GLOSSARY.md`. Use those words.
 - Dependency budget (ADR-0001): no third-party request at page load. Fonts self-hosted as subsetted woff2; no webfont CDN, embeds, share buttons or hosted scripts without revisiting the ADR.
 - Images such as Work screenshots and posters are committed, not fetched at build.
-- URLs never end in a slash; prose is CC BY 4.0, code CC0/MIT (ADR-0002).
-- Astro static pages prerendered into a small Node server, for the analytics proxy and forms. Work is the one page rendered on request (ADR-0004).
+- URLs never end in a slash (`trailingSlash` in `astro.config.mjs`); prose is CC BY 4.0, code CC0/MIT (ADR-0002).
+- Astro static pages prerendered into a small Node server, for the analytics proxy and forms. Work (ADR-0004) and Contact are rendered on request.
 
 ## Brand Commitments
 
@@ -40,8 +40,7 @@ Read on desktop and phone, often from a link in a feed, chat or search. Entries 
 
 ## Evidence on Hand
 
-- Three entries in `src/entries/`: Stalwart email, Bitcoin and Lightning node, an agent that configures a machine.
-- Work: Skorpik and this site, with screenshots in `src/assets/work/`.
+- Entries in `src/entries/`; projects in `src/data/projects.ts`, screenshots in `src/assets/work/`.
 - No testimonials, reader counts, press or client names. Do not invent any.
 
 ## Product Principles

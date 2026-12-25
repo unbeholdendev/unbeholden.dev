@@ -5,7 +5,7 @@
 
 @theme inline {
 	--font-display: Rubik, system-ui, sans-serif;
-	--font-body: 'Nunito Sans', system-ui, sans-serif;
+	--font-sans: 'Nunito Sans', system-ui, sans-serif;
 	--font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
 	--color-bg2: var(--bg2);
@@ -53,7 +53,7 @@
 }
 
 :root {
-	color-scheme: light;
+	color-scheme: light dark;
 
 	--bg: light-dark(#e9dec6, #1a1712);
 	--bg2: light-dark(#f7f1e3, #211d17);
@@ -65,12 +65,6 @@
 	--mid: light-dark(#b0551c, #e48d4c);
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		color-scheme: dark;
-	}
-}
-
 :root[data-theme='light'] {
 	color-scheme: light;
 }
@@ -80,18 +74,17 @@
 }
 
 @layer base {
+	html {
+		scroll-padding-top: 8rem;
+	}
+
 	body {
 		background-color: var(--bg);
 		background-image: radial-gradient(circle, color-mix(in srgb, var(--key) 9%, transparent) 1px, transparent 1.5px);
 		background-size: 24px 24px;
 		color: var(--fg);
-		font-family: var(--font-body);
 		font-size: var(--text-body);
 		line-height: var(--text-body--line-height);
-	}
-
-	a {
-		text-underline-offset: 3px;
 	}
 
 	a,
@@ -113,7 +106,6 @@
 }
 
 @utility link {
-	color: inherit;
 	text-decoration-line: underline;
 	text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 	text-decoration-thickness: 1px;

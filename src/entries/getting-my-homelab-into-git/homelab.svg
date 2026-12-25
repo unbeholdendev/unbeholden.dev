@@ -48,7 +48,7 @@
 <text x="780" y="612">VM · 2 vCPU · 4 GiB</text>
 <text x="780" y="732">VM · 4 vCPU · 8 GiB</text>
 </g>
-<g font-family="'Nunito Sans',sans-serif" font-size="20" style="fill:var(--dim,#4a4238)">
+<g font-family="'Nunito Sans',sans-serif" style="fill:var(--dim,#4a4238)">
 <text x="72" y="346">AdGuard Home · DNS</text>
 <text x="432" y="320">Jellyfin, Immich</text>
 <text x="120" y="600">Bitcoin node</text>

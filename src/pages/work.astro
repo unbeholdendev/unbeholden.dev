@@ -40,7 +40,7 @@ const days = activity?.days ?? [];
 		{days.length > 0 && <>{' · '}<a href="#recently" class="link">Recent commits</a></>}
 	</p>
 	{pulls.length > 0 && <Feed id="contributions" heading="Open source contributions" blurb="Pull requests to other people's projects on GitHub." days={pulls} />}
-	<section id="projects" class="scroll-mt-28">
+	<section id="projects">
 		{sections.map(({ heading, items }) => (
 			<Fragment>
 				<h2 class="heading-2 mt-section">{heading}</h2>
@@ -69,8 +69,7 @@ const days = activity?.days ?? [];
 										)}
 									</div>
 									{src ? (
-										/* Empty alt: the row repeats the name and description beside it. Add one if it says more. */
-										<Image
+									<Image
 											src={src}
 											alt=""
 											widths={[320, 640]}
@@ -78,8 +77,8 @@ const days = activity?.days ?? [];
 											class="border-key -order-1 aspect-[40/21] w-full rounded border-2 object-cover lg:order-none"
 										/>
 									) : (
-										<div class="border-key -order-1 grid aspect-[40/21] w-full place-items-center rounded border-2 lg:order-none">
-											<GitHub aria-hidden="true" class="text-dim h-1/2 w-auto" />
+										<div class="border-key -order-1 grid aspect-[40/21] place-items-center rounded border-2 lg:order-none">
+											<GitHub aria-hidden="true" class="text-dim h-1/2" />
 										</div>
 									)}
 								</li>

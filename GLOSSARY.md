@@ -58,8 +58,8 @@ _Avoid_: upstream PR. The page heads the list "Open source contributions".
 ### Presentation
 
 **Masthead**:
-The row at the top of every page, sitting on a rule: the wordmark and, beneath it, the
-tagline, left; the navigation right.
+The site header on every page: the wordmark and, beneath it, the tagline, left; the
+navigation, right.
 
 **Statement**:
 The opening sentence of the front page and the About page, set large in the display face.

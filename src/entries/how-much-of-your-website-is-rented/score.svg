@@ -35,8 +35,8 @@
 <text x="780" y="274">DNS · 3</text>
 </g>
 <path d="M420 292V302H780V292" style="stroke:var(--faint,#675d51)"/>
-<text x="420" y="330" font-family="'Nunito Sans',sans-serif" font-size="20" style="fill:var(--dim,#4a4238)">Mail counts 3, shared by two providers</text>
+<text x="420" y="330" font-family="'Nunito Sans',sans-serif" style="fill:var(--dim,#4a4238)">Mail counts 3, shared by two providers</text>
 <path d="M60 370H1140" stroke-dasharray="6 6" style="stroke:var(--faint,#675d51)"/>
 <text x="60" y="404" font-size="18" letter-spacing="0.12em" style="fill:var(--faint,#675d51)">LISTED, NOT SCORED · WEIGHT 0</text>
-<text x="60" y="434" font-family="'Nunito Sans',sans-serif" font-size="20" style="fill:var(--dim,#4a4238)">Astro · RSS feed · Open Graph tags · HSTS · HTTP/3 · Google site verification</text>
+<text x="60" y="434" font-family="'Nunito Sans',sans-serif" style="fill:var(--dim,#4a4238)">Astro · RSS feed · Open Graph tags · HSTS · HTTP/3 · Google site verification</text>
 </svg>

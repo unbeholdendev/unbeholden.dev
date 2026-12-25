@@ -4,21 +4,24 @@ import type { Admission } from './rate-limit';
 type Notify = typeof push;
 
 export const MAX_MESSAGE = 3500;
-const PUSH_BYTES = 3700;
-
-// A bot fills the hidden field. Tell it yes and send nothing.
+// The field is hidden, so only a bot fills it.
 const filledByBot = (form: FormData) => String(form.get('website') ?? '') !== '';
 
 // ntfy caps a message at 4096 bytes, and 3500 characters outside ASCII can pass that. The
 // log holds every message whole, so the push can be cut short.
-export function truncateForPush(text: string) {
-	const bytes = new TextEncoder().encode(text);
-	if (bytes.length <= PUSH_BYTES) return text;
-	const cut = new TextDecoder().decode(bytes.slice(0, PUSH_BYTES)).replace(/\uFFFD$/, '');
-	return `${cut}\n\n[Cut short. The whole message is in the server log.]`;
+const PUSH_BYTES = 4000;
+const CUT = '\n\n[Cut short. The whole message is in the server log.]';
+
+export function pushText(message: string, email: string) {
+	const sender = email && `\n\n${email}`;
+	const bytes = new TextEncoder().encode(message);
+	const room = PUSH_BYTES - Buffer.byteLength(sender);
+	if (bytes.length <= room) return message + sender;
+	const cut = new TextDecoder().decode(bytes.slice(0, room - CUT.length)).replace(/\uFFFD$/, '');
+	return cut + CUT + sender;
 }
 
-export interface Contact {
+interface Contact {
 	state: 'sent' | 'failed' | 'limited';
 	name: string;
 	email: string;
@@ -32,11 +35,17 @@ export async function sendContact(form: FormData, admit: () => Admission, notify
 	const email = String(form.get('email') ?? '')
 		.trim()
 		.slice(0, 254);
-	const message = String(form.get('message') ?? '').trim();
+	// A form sends a line break as CRLF, and maxlength counts it as one character.
+	const message = String(form.get('message') ?? '')
+		.replaceAll('\r\n', '\n')
+		.trim();
 	const fields = { name, email, message };
 
 	if (filledByBot(form)) return { state: 'sent', ...fields };
-	if (!message || message.length > MAX_MESSAGE) return { state: 'failed', ...fields };
+	if (!message || message.length > MAX_MESSAGE) {
+		console.log(JSON.stringify({ contact: { refused: true, length: message.length } }));
+		return { state: 'failed', ...fields };
+	}
 
 	const admitted = admit();
 	console.log(JSON.stringify({ contact: { name, email, message, admitted } }));
@@ -52,7 +61,7 @@ export async function sendContact(form: FormData, admit: () => Admission, notify
 	const replyable = /^[^\s@?&]+@[^\s@?&]+$/.test(email);
 	const sent = await notify({
 		title: name ? `Message from ${name}` : 'Message',
-		message: email ? `${truncateForPush(message)}\n\n${email}` : truncateForPush(message),
+		message: pushText(message, email),
 		tags: ['speech_balloon'],
 		actions: replyable
 			? [

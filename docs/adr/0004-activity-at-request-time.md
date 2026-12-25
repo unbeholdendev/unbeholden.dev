@@ -10,7 +10,7 @@ GitHub is called by the server, never by the reader.
 This ends ADR-0001's "every page is prerendered": the analytics proxy is no longer the only
 thing that must run.
 
-One GraphQL query, authenticated with `GITHUB_TOKEN`, returns the latest 30 commits of each
+One GraphQL query, authenticated with `GITHUB_TOKEN`, returns recent commits of each
 public repo I own and pull requests I opened
 on repos I don't own. REST was rejected because it needs a call per repo. The query takes
 seconds, so the result is held in memory for an hour and served stale while it

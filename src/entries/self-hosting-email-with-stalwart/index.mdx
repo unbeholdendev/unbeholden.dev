@@ -49,7 +49,7 @@ to see the real connecting IP for SPF checks, rate limiting and banning attacker
 proxy it wouldn't. So 25, 465, 587 and 993 go straight from the host to the container and only
 HTTP (the admin UI and client autodiscovery) goes through Traefik.
 
-<figure><Traffic /></figure>
+<figure tabindex="0"><Traffic /></figure>
 
 These are the inbound rules for mail in the provider's firewall, on top of 80 and 443 for the
 web side:

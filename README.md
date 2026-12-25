@@ -13,14 +13,15 @@ bun install
 bun run dev
 ```
 
-`bun run check` type-checks. `bun run test` runs a production build and checks that every
-entry ends up in it.
+`bun run check` type-checks. `bun run test` runs the tests, one of which makes a
+production build and checks that every entry ends up in it.
 
 Entries live in `src/entries/<slug>/index.md` or `index.mdx`, next to their poster image.
 
 ## Configuration
 
-Every variable is optional. Leave one out and its feature does nothing.
+Every variable is optional, but the contact form reports a failure unless `NTFY_URL` and
+`NTFY_TOPIC` are set, and `UMAMI_WEBSITE_ID` needs `UMAMI_URL`.
 
 | Variable | Read | What it does |
 | --- | --- | --- |

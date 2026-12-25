@@ -12,13 +12,21 @@ export const prerender = false;
 const client = clientIp(Astro.request, Astro.clientAddress);
 const { state, name, email, message } =
 	Astro.request.method === 'POST'
-		? await sendContact(await Astro.request.formData(), () => contactLimit(client), push)
+		? await sendContact(
+				await Astro.request.formData().catch(() => new FormData()),
+				() => contactLimit(client),
+				push,
+			)
 		: ({ state: 'form', name: '', email: '', message: '' } as const);
 
 if (state === 'failed') Astro.response.status = 400;
 if (state === 'limited') Astro.response.status = 429;
 
 const copy = {
+	sent: {
+		heading: 'Got it.',
+		lede: "Your message is on my phone. If you've left me a way to reach you, I'll reply there.",
+	},
 	form: {
 		heading: 'Get in touch.',
 		lede: "You can ask about an entry, point out a mistake, show me something you've built or tell me about a role you're hiring for. Your message goes through a server I run and straight to my phone.",
@@ -34,35 +42,27 @@ const copy = {
 };
 ---
 
-<Layout title="Contact" description="Send me a message or book a half-hour call.">
+<Layout title={state === 'form' ? 'Contact' : copy[state].heading} description="Send me a message or book a half-hour call.">
+	<h1 class="page-title">
+		{copy[state].heading}
+	</h1>
+	<p class="lede mt-6">
+		{copy[state].lede}
+	</p>
 	{
 		state === 'sent' ? (
-			<Fragment>
-				<h1 class="page-title">
-					Got it.
-				</h1>
-				<p class="lede mt-6">
-					Your message is on my phone. If you've left me a way to reach you, I'll reply there.
-				</p>
-				<p class="mt-8">
-					<a href="/" class="chip">Back to the front page</a>
-				</p>
-			</Fragment>
+			<p class="mt-8">
+				<a href="/" class="chip">Back to the front page</a>
+			</p>
 		) : (
 			<Fragment>
-				<h1 class="page-title">
-					{copy[state].heading}
-				</h1>
-				<p class="lede mt-6">
-					{copy[state].lede}
-				</p>
-				<p class="text-dim text-lede max-w-lede mt-4">
+				<p class="lede mt-4">
 					If you'd rather talk, you can <Link href="https://cal.unbeholden.dev/u/jakub/lets-chat" class="link">book a half-hour call</Link>.
 				</p>
-				<form method="post" action="/contact" class="callout mt-section flex max-w-[720px] flex-col gap-8 p-5 sm:p-8">
+				<form method="post" action="/contact" data-astro-reload class="callout mt-section flex max-w-[720px] flex-col gap-8 p-5 sm:p-8">
 					<label class="flex flex-col gap-2">
 						<span class="meta">Name (optional)</span>
-						<input type="text" name="name" autocomplete="name" maxlength="100" value={name} class="field w-full" />
+						<input type="text" name="name" autocomplete="name" maxlength="100" value={name} class="field" />
 					</label>
 					<label class="flex flex-col gap-2">
 						<span class="meta">Email (optional)</span>
@@ -73,7 +73,7 @@ const copy = {
 							autocomplete="email"
 							placeholder="you@example.org"
 							value={email}
-							class="field w-full"
+							class="field"
 						/>
 						<span class="meta">
 							Fill this in if you'd like a reply, or put another way to reach you in the message.
@@ -81,11 +81,11 @@ const copy = {
 					</label>
 					<label class="flex flex-col gap-2">
 						<span class="meta">Message</span>
-						<textarea name="message" required maxlength={MAX_MESSAGE} rows="8" class="field w-full resize-y"
+						<textarea name="message" required maxlength={MAX_MESSAGE} rows="8" class="field"
 							>{message}</textarea
 						>
 					</label>
-					<input type="text" name="website" hidden autocomplete="off" tabindex="-1" />
+					<input type="text" name="website" hidden autocomplete="off" />
 					<div class="flex flex-col items-end gap-2">
 						<button type="submit" class="chip">Send</button>
 						<span class="meta">

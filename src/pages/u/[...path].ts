@@ -6,7 +6,7 @@ export const prerender = false;
 const forward = ['content-type', 'user-agent', 'x-umami-cache'];
 
 // Allowlisted, so a response header naming the origin cannot leak by being added upstream.
-const expose = ['content-type', 'cache-control', 'etag', 'last-modified'];
+const expose = ['content-type', 'cache-control'];
 
 const proxy: APIRoute = async ({ params, request, clientAddress }) => {
 	const upstream = process.env.UMAMI_URL;
@@ -25,7 +25,12 @@ const proxy: APIRoute = async ({ params, request, clientAddress }) => {
 	let body: string | undefined;
 	if (request.method === 'POST') {
 		const ip = clientIp(request, clientAddress);
-		const text = await request.text();
+		let text: string;
+		try {
+			text = await request.text();
+		} catch {
+			return new Response(null, { status: 413 });
+		}
 		try {
 			const sent = JSON.parse(text);
 			body = sent?.payload ? JSON.stringify({ ...sent, payload: { ...sent.payload, ip } }) : text;

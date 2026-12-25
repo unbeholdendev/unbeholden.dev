@@ -20,12 +20,12 @@ export const GET: APIRoute = async ({ site }) => {
 	const stamps = entries.map(({ data }) => (data.updated ?? data.date).getTime());
 
 	const feed = new Feed({
-		title: 'Unbeholden',
+		title: blog.name,
 		description: `${blog.tagline}. Every entry in full, so you can read it without loading the site.`,
 		id: url('/'),
 		link: url('/'),
 		feedLinks: { atom: url('feed.xml') },
-		updated: new Date(stamps.length ? Math.max(...stamps) : 0),
+		updated: new Date(Math.max(...stamps)),
 		author: { name: 'Jakub' },
 		copyright: 'Prose CC BY 4.0. Code CC0/MIT.',
 		generator: false,

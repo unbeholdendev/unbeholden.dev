@@ -33,7 +33,7 @@ export interface Raw {
 	search: { nodes: (RawPull | Record<string, never>)[] };
 }
 
-export interface Item {
+interface Item {
 	repo: string;
 	title: string;
 	url: string;
@@ -41,7 +41,7 @@ export interface Item {
 	merged?: boolean;
 }
 
-export interface Group {
+interface Group {
 	repo: string;
 	items: Item[];
 }
@@ -59,9 +59,10 @@ export interface Activity {
 }
 
 const title = (commit: RawCommit) => commit.message.split('\n', 1)[0].replace(/\s*\(#\d+\)$/, '');
-const thisYear = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format;
-const pastYear = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' }).format;
-export const shortDate = (date: Date) => (date.getFullYear() === new Date().getFullYear() ? thisYear : pastYear)(date);
+const thisYear = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format;
+const pastYear = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format;
+export const shortDate = (date: Date) =>
+	(date.getUTCFullYear() === new Date().getUTCFullYear() ? thisYear : pastYear)(date);
 const newestFirst = (a: Item, b: Item) => b.date.getTime() - a.date.getTime();
 
 /** Items newest first, grouped by UTC day and then by repo. */
@@ -157,7 +158,7 @@ async function load() {
 	});
 	if (!response.ok) throw new Error(`GitHub ${response.status}`);
 	const json = (await response.json()) as { data?: Raw; errors?: unknown };
-	if (!json.data?.user) throw new Error(`GitHub: ${JSON.stringify(json.errors)}`);
+	if (json.errors || !json.data?.user) throw new Error(`GitHub: ${JSON.stringify(json.errors)}`);
 	return shape(json.data, now);
 }
 

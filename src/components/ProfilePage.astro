@@ -1,23 +1,18 @@
 ---
-interface Props {
-	url: URL;
-	name: string;
-}
-
-const { url, name } = Astro.props;
+const url = new URL('/cv', Astro.site).href;
 const schema = {
 	'@context': 'https://schema.org',
 	'@type': 'ProfilePage',
-	url: url.href,
-	name,
+	url,
+	name: 'CV · Jakub Kot · Unbeholden',
 	mainEntity: {
 		'@type': 'Person',
 		'@id': new URL('/cv#person', Astro.site).href,
 		name: 'Jakub Kot',
-		url: new URL('/cv', Astro.site).href,
+		url,
 		sameAs: ['https://github.com/unbeholdendev', 'https://www.linkedin.com/in/jakubkot/'],
 	},
 };
 ---
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />

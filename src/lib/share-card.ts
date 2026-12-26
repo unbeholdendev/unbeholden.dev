@@ -19,7 +19,7 @@ const resolve = createRequire(import.meta.url).resolve;
 const font = async (name: string, family: string, subset: string, weight: 400 | 800) => ({
 	name,
 	weight,
-	data: await readFile(resolve(`@fontsource/${family}/files/${family}-${subset}-${weight}-normal.woff`)),
+	data: await readFile(resolve(`@fontsource/${family}/files/${family}-${subset}-${weight}-normal.woff2`)),
 });
 
 const loadFonts = () =>
